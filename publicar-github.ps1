@@ -49,8 +49,10 @@ if (-not $branch) { $branch = "main" }
 
 # Repo remoto
 $repoFull = "$owner/$RepoName"
+$oldPref = $ErrorActionPreference; $ErrorActionPreference = "Continue"
 gh repo view $repoFull 2>$null | Out-Null
 $repoExists = ($LASTEXITCODE -eq 0)
+$ErrorActionPreference = $oldPref
 $visibilidade = "--public"; if ($Private) { $visibilidade = "--private" }
 if (-not $repoExists) {
     Write-Host "Criando repositorio $repoFull ..."
@@ -69,8 +71,11 @@ $ver = $m.Groups[1].Value
 $tag = "v$ver"
 
 # Release com o exe
+$oldPref = $ErrorActionPreference; $ErrorActionPreference = "Continue"
 gh release view $tag --repo $repoFull 2>$null | Out-Null
-if ($LASTEXITCODE -ne 0) {
+$releaseExists = ($LASTEXITCODE -eq 0)
+$ErrorActionPreference = $oldPref
+if (-not $releaseExists) {
     Write-Host "Criando Release $tag ..."
     gh release create $tag ".\MHWildsFarmCheck.exe" --repo $repoFull --title "MH Wilds Farm Check $tag" --notes "Checklist de farm para as 14 armas do Monster Hunter Wilds. Exe portatil, sem instalacao." | Out-Null
 } else {
