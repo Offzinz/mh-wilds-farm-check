@@ -2,7 +2,7 @@
 
 App **portátil** (um único `.exe`, sem instalar nada) de checklist de farm para o **Monster Hunter Wilds**, com builds para as **14 armas**.
 
-![platform](https://img.shields.io/badge/platform-Windows-lightgrey) ![version](https://img.shields.io/badge/version-1.3.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![platform](https://img.shields.io/badge/platform-Windows-lightgrey) ![version](https://img.shields.io/badge/version-1.3.1-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 ## Como usar
 

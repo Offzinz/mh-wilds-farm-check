@@ -429,7 +429,7 @@ namespace MHWildsFarmCheck
 
     public class MainForm : Form
     {
-        public const string CurrentVersion = "1.3.0";
+        public const string CurrentVersion = "1.3.1";
         static readonly Color BG = Color.FromArgb(18, 21, 28);
         static readonly Color PanelBg = Color.FromArgb(23, 27, 36);
         static readonly Color CardBg = Color.FromArgb(32, 38, 52);
@@ -1658,7 +1658,7 @@ namespace MHWildsFarmCheck
                 using (WebClient wc = new WebClient())
                 {
                     wc.Headers.Add("User-Agent", "MHWildsFarmCheck/" + CurrentVersion);
-                    json = wc.DownloadString(cfg.UpdateUrl);
+                    json = wc.DownloadString(cfg.UpdateUrl).TrimStart([char]0xFEFF);
                 }
                 JavaScriptSerializer js = new JavaScriptSerializer();
                 Dictionary<string, object> d = js.Deserialize<Dictionary<string, object>>(json);

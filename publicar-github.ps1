@@ -91,7 +91,8 @@ $manifest = [ordered]@{
     sha256       = $sha
     notes        = "MH Wilds Farm Check $tag"
 }
-$manifest | ConvertTo-Json | Set-Content ".\manifest.json" -Encoding UTF8
+$manifestJson = $manifest | ConvertTo-Json
+[IO.File]::WriteAllText((Join-Path (Get-Location) "manifest.json"), $manifestJson, (New-Object Text.UTF8Encoding $false))
 git add manifest.json
 $pendente2 = git status --porcelain
 if ($pendente2) { git commit -m "chore: manifest de update $tag" | Out-Null; git push origin $branch | Out-Null }
