@@ -77,7 +77,7 @@ $releaseExists = ($LASTEXITCODE -eq 0)
 $ErrorActionPreference = $oldPref
 if (-not $releaseExists) {
     Write-Host "Criando Release $tag ..."
-    gh release create $tag ".\MHWildsFarmCheck.exe" --repo $repoFull --title "MH Wilds Farm Check $tag" --notes "Checklist de farm para as 14 armas do Monster Hunter Wilds. Exe portatil, sem instalacao." | Out-Null
+    gh release create $tag ".\MHWildsFarmCheck.exe" --repo $repoFull --target $branch --title "MH Wilds Farm Check $tag" --notes "Checklist de farm para as 14 armas do Monster Hunter Wilds. Exe portatil, sem instalacao." | Out-Null
 } else {
     Write-Host "Release $tag ja existe; enviando a nova build do exe..."
     gh release upload $tag ".\MHWildsFarmCheck.exe" --repo $repoFull --clobber | Out-Null
