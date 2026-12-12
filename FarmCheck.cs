@@ -11,6 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using System.Text.RegularExpressions;
 using System.Linq;
+using System.Reflection;
 using Microsoft.Win32;
 
 namespace MHWildsFarmCheck
@@ -22,6 +23,13 @@ namespace MHWildsFarmCheck
         public string Detail;
         public int Priority; // 0 optional, 1 medium, 2 high
         public FarmItem(string s, string n, string d, int p) { Section = s; Name = n; Detail = d; Priority = p; }
+    }
+
+    public class MonsterInfo
+    {
+        public string Name;
+        public string Key;
+        public MonsterInfo(string n, string k) { Name = n; Key = k; }
     }
 
     public class BuildDef
@@ -421,7 +429,7 @@ namespace MHWildsFarmCheck
 
     public class MainForm : Form
     {
-        public const string CurrentVersion = "1.2.0";
+        public const string CurrentVersion = "1.3.0";
         static readonly Color BG = Color.FromArgb(18, 21, 28);
         static readonly Color PanelBg = Color.FromArgb(23, 27, 36);
         static readonly Color CardBg = Color.FromArgb(32, 38, 52);
@@ -450,6 +458,7 @@ namespace MHWildsFarmCheck
         NumericUpDown hrInput;
         CheckBox chkMyHr;
         Label recLabel;
+        ToolTip tt;
         FlowLayoutPanel flowPanel;
         Label emptyLabel;
 
@@ -464,6 +473,10 @@ namespace MHWildsFarmCheck
             StartPosition = FormStartPosition.CenterScreen;
 
             LoadConfig();
+            tt = new ToolTip();
+            tt.AutoPopDelay = 6000;
+            tt.InitialDelay = 400;
+            tt.ReshowDelay = 100;
 
             // Header
             Panel header = new Panel();
@@ -495,7 +508,19 @@ namespace MHWildsFarmCheck
             verLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             verLabel.Location = new Point(Width - 90, 10);
             header.Controls.Add(verLabel);
-            header.Resize += delegate { verLabel.Left = header.Width - 80; };
+            Button hdrUpdate = new Button();
+            hdrUpdate.Text = "ATUALIZAR APP";
+            hdrUpdate.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+            hdrUpdate.BackColor = Gold;
+            hdrUpdate.ForeColor = Color.FromArgb(20, 18, 10);
+            hdrUpdate.FlatStyle = FlatStyle.Flat;
+            hdrUpdate.FlatAppearance.BorderSize = 0;
+            hdrUpdate.Size = new Size(128, 30);
+            hdrUpdate.Location = new Point(700, 14);
+            hdrUpdate.Click += delegate { CheckForUpdate(true); };
+            header.Controls.Add(hdrUpdate);
+            tt.SetToolTip(hdrUpdate, "Verifica se há uma versão nova no GitHub e atualiza o app sozinho (com conferência SHA256).");
+            header.Resize += delegate { verLabel.Left = header.Width - 70; hdrUpdate.Left = header.Width - 206; };
             // (docking: os painéis são adicionados ao form no fim do construtor, na ordem certa)
 
             // Sidebar
@@ -522,6 +547,7 @@ namespace MHWildsFarmCheck
             hrInput.BorderStyle = BorderStyle.FixedSingle;
             hrInput.Value = Math.Min(999, Math.Max(0, cfg.HunterRank));
             sidebar.Controls.Add(hrInput);
+            tt.SetToolTip(hrInput, "Seu Hunter Rank (HR). Fica no menu do caçador dentro do jogo. Com ele, o app recomenda a melhor build da arma pro seu rank.");
             Label hrHint = new Label();
             hrHint.Text = "0 = sem HR";
             hrHint.ForeColor = Muted;
@@ -536,6 +562,7 @@ namespace MHWildsFarmCheck
             chkMyHr.Location = new Point(14, 64);
             chkMyHr.CheckedChanged += delegate { RefreshBuildCombo(true); };
             sidebar.Controls.Add(chkMyHr);
+            tt.SetToolTip(chkMyHr, "Esconde as builds que pedem um HR maior que o seu. Desmarque pra ver o objetivo final.");
             hrInput.ValueChanged += delegate
             {
                 cfg.HunterRank = (int)hrInput.Value;
@@ -568,12 +595,12 @@ namespace MHWildsFarmCheck
                 weaponButtons[w] = b;
                 y += 42;
             }
-            sidebar.AutoScrollMinSize = new Size(0, y + 84);
+            sidebar.AutoScrollMinSize = new Size(0, y + 108);
             statusLabel = new Label();
             statusLabel.Text = "";
             statusLabel.ForeColor = Muted;
             statusLabel.Location = new Point(12, y + 8);
-            statusLabel.Size = new Size(178, 60);
+            statusLabel.Size = new Size(178, 86);
             statusLabel.Font = new Font("Segoe UI", 8f);
             sidebar.Controls.Add(statusLabel);
 
@@ -599,6 +626,7 @@ namespace MHWildsFarmCheck
             buildCombo.FlatStyle = FlatStyle.Flat;
             buildCombo.SelectedIndexChanged += delegate { SelectBuild((BuildDef)buildCombo.SelectedItem); };
             main.Controls.Add(buildCombo);
+            tt.SetToolTip(buildCombo, "Builds da arma ordenadas por HR mínimo ([HR41+], [HR100+]...). A faixa dourada recomenda a ideal pro seu HR.");
 
             // Progress (top right)
             progPanel = new Panel();
@@ -672,6 +700,7 @@ namespace MHWildsFarmCheck
             searchBox.BorderStyle = BorderStyle.FixedSingle;
             searchBox.TextChanged += delegate { RebuildList(); };
             filterRow.Controls.Add(searchBox);
+            tt.SetToolTip(searchBox, "Busca rápida nos itens (atalho Ctrl+F).");
             chkPending = new CheckBox();
             chkPending.Text = "Só pendentes";
             chkPending.ForeColor = Txt;
@@ -720,6 +749,7 @@ namespace MHWildsFarmCheck
             AddFooterButton(footer, "Importar inventário exportado", 168, 7, delegate { ImportInventory(); });
             AddFooterButton(footer, "Atualizar app", 410, 7, delegate { CheckForUpdate(true); });
             AddFooterButton(footer, "URL de atualização…", 536, 7, delegate { ShowSettings(); });
+            AddFooterButton(footer, "Próximo farm", 719, 7, delegate { GotoNextFarm(); });
             AddFooterButton(footer, "Exportar checklist (.txt)", 14, 43, delegate { ExportTxt(); });
             AddFooterButton(footer, "Importar progresso", 219, 43, delegate { ImportProgress(); });
             AddFooterButton(footer, "Resetar build atual", 377, 43, delegate { ResetBuild(); });
@@ -759,6 +789,13 @@ namespace MHWildsFarmCheck
             main.Resize += layoutTop;
             this.Resize += delegate { layoutTop(this, EventArgs.Empty); };
 
+            KeyPreview = true;
+            KeyDown += delegate(object s, KeyEventArgs e)
+            {
+                if (e.Control && e.KeyCode == Keys.F) { searchBox.Focus(); searchBox.SelectAll(); e.Handled = true; }
+                else if (e.Control && e.KeyCode == Keys.E) { ExportTxt(); e.Handled = true; }
+            };
+
             // Initial selection
             string startWeapon = cfg.Weapon;
             if (string.IsNullOrEmpty(startWeapon) || !Data.Weapons().Contains(startWeapon)) startWeapon = "Transmachado";
@@ -789,6 +826,19 @@ namespace MHWildsFarmCheck
             b.BackColor = CardBg;
             b.ForeColor = Txt;
             b.Click += onClick;
+            if (tt != null)
+            {
+                string tip = text;
+                if (text.IndexOf("Detectar") >= 0) tip = "Acha a instalação do Monster Hunter Wilds na Steam e o arquivo de save neste PC (só leitura).";
+                else if (text.IndexOf("Importar inventário") >= 0) tip = "Lê o JSON exportado dentro do jogo (ex.: Monster Hunter Armory Exporter) e marca os itens que você já tem.";
+                else if (text.IndexOf("Atualizar app") >= 0) tip = "Verifica se há versão nova no GitHub e atualiza o app sozinho.";
+                else if (text.IndexOf("URL de atualização") >= 0) tip = "Onde colar o endereço do manifest.json de auto-update (GitHub).";
+                else if (text.IndexOf("Próximo farm") >= 0) tip = "Rola a checklist até o próximo item de prioridade ALTA que falta.";
+                else if (text.IndexOf("Exportar checklist") >= 0) tip = "Salva um .txt com a checklist e os checks (atalho Ctrl+E).";
+                else if (text.IndexOf("Importar progresso") >= 0) tip = "Importa os checks de um farmcheck_config.json (ex.: outro PC).";
+                else if (text.IndexOf("Resetar") >= 0) tip = "Desmarca todos os itens da build atual.";
+                tt.SetToolTip(b, tip);
+            }
             footer.Controls.Add(b);
         }
 
@@ -905,6 +955,15 @@ namespace MHWildsFarmCheck
             int width = Math.Max(420, scrollPanel.ClientSize.Width - 30);
             string q = (searchBox.Text ?? "").Trim().ToLower();
             string lastSection = "";
+            Dictionary<string, int> secTotal = new Dictionary<string, int>();
+            Dictionary<string, int> secDone = new Dictionary<string, int>();
+            for (int j = 0; j < currentBuild.Items.Count; j++)
+            {
+                string sn = currentBuild.Items[j].Section;
+                secTotal[sn] = (secTotal.ContainsKey(sn) ? secTotal[sn] : 0) + 1;
+                if (cfg.Checked.ContainsKey(currentBuild.Id + ":" + j) && cfg.Checked[currentBuild.Id + ":" + j])
+                    secDone[sn] = (secDone.ContainsKey(sn) ? secDone[sn] : 0) + 1;
+            }
             int shown = 0;
             for (int i = 0; i < currentBuild.Items.Count; i++)
             {
@@ -918,7 +977,8 @@ namespace MHWildsFarmCheck
                 {
                     lastSection = item.Section;
                     Label sec = new Label();
-                    sec.Text = item.Section;
+                    int dsec = secDone.ContainsKey(item.Section) ? secDone[item.Section] : 0;
+                    sec.Text = item.Section + "   (" + dsec + "/" + secTotal[item.Section] + ")";
                     sec.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
                     sec.ForeColor = Gold;
                     sec.AutoSize = false;
@@ -945,21 +1005,113 @@ namespace MHWildsFarmCheck
             if (updateProgress) UpdateProgress();
         }
 
+        MonsterInfo MonsterFor(FarmItem item)
+        {
+            string s = (item.Name + " " + item.Detail).ToLower();
+            Func<string, bool> has = delegate(string k) { return s.IndexOf(k) >= 0; };
+            bool gamma = item.Name.IndexOf('γ') >= 0;
+            if (has("insurrection") || has("seregios")) return new MonsterInfo("Seregios (temperado)", "seregios");
+            if (has("immolator") || has("nerscylla")) return new MonsterInfo("Nerscylla", "nerscylla");
+            if (has("sororal")) return new MonsterInfo("Arkveld Arquitemperado (side quest Nadia)", "sororal");
+            if (has("g. arkveld")) return new MonsterInfo("Guardian Arkveld", "arkveld_g");
+            if (has("arkvulcan") || has("arkveld")) return new MonsterInfo(gamma ? "Arkveld Arquitemperado" : "Arkveld", "arkveld");
+            if (has("gogmazios") || has("gogma")) return new MonsterInfo("Gogmazios", "gogma");
+            if (has("udra")) return gamma ? new MonsterInfo("Nu Udra Arquitemperado", "udra_g") : new MonsterInfo("Nu Udra", "udra_b");
+            if (has("dahaad")) return new MonsterInfo(gamma ? "Jin Dahaad Arquitemperado" : "Jin Dahaad", "dahaad");
+            if (has("duna")) return new MonsterInfo(gamma ? "Uth Duna Arquitemperado" : "Uth Duna", "duna");
+            if (has("lagiacrus") || has("lagia")) return new MonsterInfo("Lagiacrus", "lagi");
+            if (has("ebony")) return new MonsterInfo("Guardian Ebony Odogaron", "ebony");
+            if (has("fulgur")) return new MonsterInfo("Guardian Fulgur Anjanath", "fulgur");
+            if (has("mizutsune")) return new MonsterInfo("Mizutsune", "mizutsune");
+            if (has("g. rathalos")) return new MonsterInfo("Guardian Rathalos", "rathalos_g");
+            if (has("rathalos")) return new MonsterInfo("Rathalos", "rathalos");
+            if (has("rathian")) return new MonsterInfo("Rathian", "");
+            if (has("gore")) return new MonsterInfo("Gore Magala", item.Name.IndexOf('α') >= 0 ? "gore_alpha" : "gore_beta");
+            if (has("artian")) return new MonsterInfo("Gogmazios (upgrade) + Investigações temperadas", "artian");
+            return new MonsterInfo("Investigações temperadas (rank alto)", "");
+        }
+
+        Dictionary<string, Image> imgCache = new Dictionary<string, Image>();
+        Image GetItemImage(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            if (imgCache.ContainsKey(key)) return imgCache[key];
+            Image found = null;
+            try
+            {
+                Assembly asm = Assembly.GetExecutingAssembly();
+                string rn = null;
+                foreach (string n in asm.GetManifestResourceNames())
+                {
+                    if (n.EndsWith("." + key + ".png")) { rn = n; break; }
+                }
+                if (rn != null)
+                {
+                    using (Stream ms = asm.GetManifestResourceStream(rn))
+                    {
+                        if (ms != null) { using (Image tmp = Image.FromStream(ms)) found = new Bitmap(tmp); }
+                    }
+                }
+            }
+            catch { }
+            imgCache[key] = found;
+            return found;
+        }
+
+        void GotoNextFarm()
+        {
+            if (currentBuild == null) return;
+            int found = -1;
+            for (int i = 0; i < currentBuild.Items.Count; i++)
+            {
+                if (currentBuild.Items[i].Priority == 2 && !(cfg.Checked.ContainsKey(ItemId(i)) && cfg.Checked[ItemId(i)])) { found = i; break; }
+            }
+            if (found < 0) { statusLabel.Text = "Nenhum item ALTA pendente nesta build."; return; }
+            FarmItem item = currentBuild.Items[found];
+            string hint = "Próximo farm: " + item.Name + " (" + MonsterFor(item).Name + ")";
+            bool shown = false;
+            foreach (Control c in flowPanel.Controls)
+            {
+                Panel row = c as Panel;
+                if (row != null && row.Tag is int && (int)row.Tag == found)
+                {
+                    shown = true;
+                    scrollPanel.AutoScrollPosition = new Point(0, -(row.Location.Y - 8));
+                    row.BackColor = Color.FromArgb(58, 48, 20);
+                    System.Windows.Forms.Timer t = null;
+                    t = new System.Windows.Forms.Timer();
+                    t.Interval = 1600;
+                    t.Tick += delegate { row.BackColor = CardBg; t.Stop(); t.Dispose(); };
+                    t.Start();
+                    break;
+                }
+            }
+            statusLabel.Text = hint + (shown ? "" : " (limpe os filtros pra ver)");
+        }
+
         Panel MakeRow(FarmItem item, int index, bool isChecked, int width)
         {
             Panel row = new Panel();
-            int charsPerLine = Math.Max(40, (width - 170) / 9);
-            int lines = (int)Math.Ceiling((double)item.Detail.Length / charsPerLine);
+            MonsterInfo mi = MonsterFor(item);
+            Image thumbSrc = GetItemImage(mi.Key);
+            bool hasImg = thumbSrc != null;
+            string displayDetail = (mi.Name.Length > 0 ? "Alvo: " + mi.Name + " · " : "") + item.Detail;
+            int contentX = hasImg ? 96 : 44;
+            int textW = width - 170 - (hasImg ? 48 : 0);
+            if (textW < 160) textW = 160;
+            int charsPerLine = Math.Max(40, textW / 9);
+            int lines = (int)Math.Ceiling((double)displayDetail.Length / charsPerLine);
             if (lines < 2) lines = 2;
             if (lines > 5) lines = 5;
             int rowHeight = 26 + lines * 13 + 12;
+            if (hasImg && rowHeight < 68) rowHeight = 68;
             row.Size = new Size(width, rowHeight);
             row.Margin = new Padding(0, 0, 0, 6);
             row.BackColor = isChecked ? CardChecked : CardBg;
             row.Tag = index;
 
             CheckBox chk = new CheckBox();
-            chk.Location = new Point(12, 20);
+            chk.Location = new Point(hasImg ? 64 : 12, 20);
             chk.Size = new Size(24, 24);
             chk.Checked = isChecked;
             chk.Tag = index;
@@ -974,21 +1126,32 @@ namespace MHWildsFarmCheck
             };
             row.Controls.Add(chk);
 
+            PictureBox pb = null;
+            if (hasImg)
+            {
+                pb = new PictureBox();
+                pb.Image = new Bitmap(thumbSrc);
+                pb.SizeMode = PictureBoxSizeMode.StretchImage;
+                pb.Location = new Point(10, 10);
+                pb.Size = new Size(48, 48);
+                row.Controls.Add(pb);
+            }
+
             Label name = new Label();
             name.Text = item.Name;
             name.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
             name.ForeColor = isChecked ? Muted : Txt;
-            name.Location = new Point(44, 6);
-            name.Size = new Size(width - 170, 20);
+            name.Location = new Point(contentX, 6);
+            name.Size = new Size(textW, 20);
             name.AutoEllipsis = true;
             row.Controls.Add(name);
 
             Label detail = new Label();
-            detail.Text = item.Detail;
+            detail.Text = displayDetail;
             detail.Font = new Font("Segoe UI", 8.5f);
             detail.ForeColor = Muted;
-            detail.Location = new Point(44, 27);
-            detail.Size = new Size(width - 170, lines * 13 + 4);
+            detail.Location = new Point(contentX, 27);
+            detail.Size = new Size(textW, lines * 13 + 4);
             row.Controls.Add(detail);
 
             Label chip = new Label();
@@ -1007,6 +1170,14 @@ namespace MHWildsFarmCheck
             name.Click += toggle;
             detail.Click += toggle;
             chip.Click += delegate { };
+            if (pb != null) pb.Click += toggle;
+            if (tt != null)
+            {
+                tt.SetToolTip(row, displayDetail);
+                tt.SetToolTip(name, displayDetail);
+                tt.SetToolTip(detail, displayDetail);
+                if (pb != null) tt.SetToolTip(pb, displayDetail);
+            }
             return row;
         }
 
@@ -1026,7 +1197,19 @@ namespace MHWildsFarmCheck
             progressFill.Width = (int)(progBg.Width * pct / 100.0);
             progressFill.Parent.Refresh();
             if (pct == 100) statusLabel.Text = "Build completa. Bora caçar!";
-            else statusLabel.Text = done + " de " + total + " itens marcados.";
+            else
+            {
+                string nextText = "";
+                for (int i = 0; i < currentBuild.Items.Count; i++)
+                {
+                    if (currentBuild.Items[i].Priority == 2 && !(cfg.Checked.ContainsKey(ItemId(i)) && cfg.Checked[ItemId(i)]))
+                    {
+                        nextText = "Próximo farm: " + currentBuild.Items[i].Name + " (" + MonsterFor(currentBuild.Items[i]).Name + ")";
+                        break;
+                    }
+                }
+                statusLabel.Text = done + " de " + total + " itens marcados." + (nextText.Length > 0 ? "\n" + nextText : "");
+            }
         }
 
         // ---------- config ----------
@@ -1340,15 +1523,48 @@ namespace MHWildsFarmCheck
         void ShowAbout()
         {
             string txt =
-                "MH Wilds Farm Check v" + CurrentVersion + "\n\n" +
-                "1) Escolha a arma na esquerda e a build no topo.\n" +
-                "2) Marque cada item conforme for farmando (arma, rolls, armadura, decos, talismã).\n" +
-                "3) A barra mostra o % da build. O progresso salva sozinho neste PC.\n" +
-                "4) \"Detectar meu jogo\" acha a instalação na Steam e o save. \"Importar inventário exportado\" lê o JSON de um exportador (ex.: Monster Hunter Armory Exporter, via REFramework) e marca sozinho os itens que você já tem.\n" +
-                "5) Informe seu HR no campo \"SEU HR\": o app recomenda a melhor build da arma pro seu rank, marca builds futuras e pode filtrar só as que você já consegue montar.\n\n" +
-                "AUTO-UPDATE: clique em \"URL de atualização\", cole o endereço do manifest.json (ex.: raw do GitHub) e ative \"verificar ao abrir\". Quando sair uma versão nova corrigindo bugs/dados, o app baixa, confere o SHA256 e se atualiza sozinho, reabrindo em seguida.\n\n" +
-                "Portátil: pode copiar o .exe pra qualquer pasta/pen drive. O config (checks salvos) fica do lado do exe.";
-            MessageBox.Show(txt, "Como funciona");
+                "MH WILDS · FARM CHECK v" + CurrentVersion + "\n" +
+                "================================================\n\n" +
+                "COMO USAR\n" +
+                "1) Informe seu HR (Hunter Rank) no campo no topo da barra lateral.\n" +
+                "2) Escolha a arma na esquerda e a build no topo (ordenadas por HR mínimo).\n" +
+                "3) Marque cada item conforme for farmando. A foto é do conjunto/monstro da peça, e cada item mostra o Alvo (monstro pra matar/farmar).\n" +
+                "4) A faixa dourada recomenda a melhor build pro seu HR; o botão \"Próximo farm\" rola até o próximo item ALTA que falta.\n" +
+                "5) Atalhos: Ctrl+F busca um item · Ctrl+E exporta a checklist (.txt).\n\n" +
+                "DÚVIDAS FREQUENTES\n" +
+                "• \"O que é roll Gogma?\" A arma Artian pode ser upgradada pra Gogma Artian com Gogmazios e ganha 2 rolls (1 bônus de set + 1 de grupo) mais reforços de status. No jogo: forja > upgrade Artian > reforjar. Alguns rolls específicos são listados no item da arma.\n" +
+                "• \"Onde farmo deco Lv3?\" Investigações temperadas de rank alto dropam decorações; a partir do HR100, decos que não são Lv3 podem ser feitos por melding alvo no caldeirão.\n" +
+                "• \"O que é talismã rolado?\" É um talismã com skills/slots sorteados. Salve um roll com as skills/slots indicadas no item — o reaproveitamento de rolls fracos costuma ser suficiente (a build indica o mínimo aceitável).\n" +
+                "• \"O app lê meu save?\" Não. O save é criptografado; o app só LOCALIZA instalação e arquivos (Detectar meu jogo). Pra conferir inventário automaticamente, use \"Importar inventário exportado\" com o JSON de um exportador via REFramework (ex.: Monster Hunter Armory Exporter).\n" +
+                "• \"Onde meu progresso fica salvo?\" No arquivo farmcheck_config.json ao lado do .exe. Copie a pasta inteira pra levar o progresso junto; o .zip público não inclui esse arquivo.\n" +
+                "• \"Como atualizo o app?\" Botão dourado ATUALIZAR APP no topo (ou \"Atualizar app\" no rodapé). Com a URL do manifest configurada, ele baixa a versão nova do GitHub, confere o SHA256 e se atualiza sozinho.\n\n" +
+                "O QUE HÁ DE NOVO (v1.3.0)\n" +
+                "- Fotos dos conjuntos/peças e monstro-alvo em cada item\n" +
+                "- Botão Próximo farm + contagem por seção (ex.: ARMADURA 2/5)\n" +
+                "- Tooltips explicativos e esta ajuda integrada\n" +
+                "- Campo de HR com recomendação automática (v1.2.0) e builds das 14 armas (v1.1.0)\n\n" +
+                "Projeto: https://github.com/Offzinz/mh-wilds-farm-check\n" +
+                "Projeto de fã, sem vínculo com a Capcom.";
+            Form f = new Form();
+            f.Text = "Como funciona · FAQ";
+            f.Size = new Size(600, 520);
+            f.StartPosition = FormStartPosition.CenterParent;
+            f.BackColor = BG;
+            f.ForeColor = Txt;
+            f.FormBorderStyle = FormBorderStyle.FixedDialog;
+            f.MaximizeBox = false;
+            f.MinimizeBox = false;
+            TextBox tb = new TextBox();
+            tb.Multiline = true;
+            tb.ReadOnly = true;
+            tb.ScrollBars = ScrollBars.Vertical;
+            tb.BackColor = PanelBg;
+            tb.ForeColor = Txt;
+            tb.Font = new Font("Segoe UI", 9.5f);
+            tb.Dock = DockStyle.Fill;
+            tb.Text = txt;
+            f.Controls.Add(tb);
+            f.ShowDialog(this);
         }
 
         void ShowSettings()

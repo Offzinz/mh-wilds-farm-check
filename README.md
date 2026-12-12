@@ -2,7 +2,7 @@
 
 App **portátil** (um único `.exe`, sem instalar nada) de checklist de farm para o **Monster Hunter Wilds**, com builds para as **14 armas**.
 
-![platform](https://img.shields.io/badge/platform-Windows-lightgrey) ![version](https://img.shields.io/badge/version-1.2.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![platform](https://img.shields.io/badge/platform-Windows-lightgrey) ![version](https://img.shields.io/badge/version-1.3.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 ## Como usar
 
@@ -18,7 +18,10 @@ O botão **Detectar meu jogo** localiza a instalação na Steam (pela `appmanife
 
 ## Funcionalidades
 
-- 14 armas, builds meta HR100+ (ver. 1.043) com itens de farm detalhados
+- 14 armas, builds meta HR100+ (ver. 1.043) e de progressão HR21–41, ordenadas por HR mínimo
+- Foto do conjunto/peça e **monstro-alvo** em cada item da checklist
+- Campo de HR do jogador com recomendação automática de build por rank, filtro “só builds do meu HR” e botão **Próximo farm**
+- Contagem por seção, tooltips, ajuda/FAQ integrada e atalhos (Ctrl+F, Ctrl+E)
 - Checklist por seção com prioridades, busca e filtro “só pendentes”
 - Progresso persistente, exportar checklist (`.txt`), importar progresso
 - **Auto-update**: com a URL do `manifest.json` configurada, novas versões são baixadas, validadas por SHA256 e aplicadas automaticamente

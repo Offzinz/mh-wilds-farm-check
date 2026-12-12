@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "downloadUrl": "https://github.com/SEU_USUARIO/mh-wilds-farm-check/releases/download/v1.2.0/MHWildsFarmCheck.exe",
+  "version": "1.3.0",
+  "downloadUrl": "https://github.com/SEU_USUARIO/mh-wilds-farm-check/releases/download/v1.3.0/MHWildsFarmCheck.exe",
   "sha256": "",
-  "notes": "v1.2.0: campo de HR do jogador com recomendação de build por rank + builds de progressão HR21-41."
+  "notes": "v1.3.0: fotos das peças, monstro-alvo por item, Próximo farm, Atualizar no topo, tooltips, contagem por seção e ajuda/FAQ integrada."
 }

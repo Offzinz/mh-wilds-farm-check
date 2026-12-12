@@ -1,4 +1,4 @@
-MH WILDS · FARM CHECK v1.2.0 — app portátil de checklist de farm (14 armas)
+MH WILDS · FARM CHECK v1.3.0 — app portátil de checklist de farm (14 armas)
 ==============================================================================
 
 COMO USAR
@@ -12,6 +12,10 @@ COMO USAR
 4. Marque cada item conforme for farmando: arma/rolls, armadura, decos,
    talismã e a ordem de farm. O % da build fica no canto superior direito.
    O progresso salva sozinho no farmcheck_config.json ao lado do .exe.
+   Cada item mostra a foto do conjunto e o monstro-alvo do farm; o botão
+   "Próximo farm" rola até o próximo item ALTA que falta, e o botão
+   dourado no topo atualiza o app. Passe o mouse nos itens pra ver o
+   texto completo, use Ctrl+F pra buscar e Ctrl+E pra exportar.
 
 DETECTAR O JOGO / IMPORTAR INVENTÁRIO
 -------------------------------------
