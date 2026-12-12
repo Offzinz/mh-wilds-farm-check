@@ -1658,7 +1658,7 @@ namespace MHWildsFarmCheck
                 using (WebClient wc = new WebClient())
                 {
                     wc.Headers.Add("User-Agent", "MHWildsFarmCheck/" + CurrentVersion);
-                    json = wc.DownloadString(cfg.UpdateUrl).TrimStart([char]0xFEFF);
+                    json = wc.DownloadString(cfg.UpdateUrl).TrimStart('\uFEFF');
                 }
                 JavaScriptSerializer js = new JavaScriptSerializer();
                 Dictionary<string, object> d = js.Deserialize<Dictionary<string, object>>(json);
