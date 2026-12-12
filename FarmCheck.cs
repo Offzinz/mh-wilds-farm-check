@@ -57,6 +57,8 @@ namespace MHWildsFarmCheck
         public bool AutoCheck = true;
         public string IgnoredUpdateVersion = "";
         public int HunterRank = 0;
+        public bool AutoWatch = true;
+        public string ExporterPath = "";
     }
 
     public static class Data
@@ -429,7 +431,7 @@ namespace MHWildsFarmCheck
 
     public class MainForm : Form
     {
-        public const string CurrentVersion = "1.3.1";
+        public const string CurrentVersion = "1.4.0";
         static readonly Color BG = Color.FromArgb(18, 21, 28);
         static readonly Color PanelBg = Color.FromArgb(23, 27, 36);
         static readonly Color CardBg = Color.FromArgb(32, 38, 52);
@@ -459,6 +461,11 @@ namespace MHWildsFarmCheck
         CheckBox chkMyHr;
         Label recLabel;
         ToolTip tt;
+        Label gameStatusLabel;
+        CheckBox chkWatch;
+        System.Windows.Forms.Timer tmMonitor;
+        DateTime lastSaveWrite = DateTime.MinValue;
+        DateTime lastExportWrite = DateTime.MinValue;
         FlowLayoutPanel flowPanel;
         Label emptyLabel;
 
@@ -570,15 +577,40 @@ namespace MHWildsFarmCheck
                 RefreshBuildCombo(true);
             };
 
+            gameStatusLabel = new Label();
+            gameStatusLabel.Text = "○ Jogo: verificando...";
+            gameStatusLabel.ForeColor = Muted;
+            gameStatusLabel.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
+            gameStatusLabel.Location = new Point(14, 86);
+            gameStatusLabel.Size = new Size(178, 18);
+            gameStatusLabel.AutoEllipsis = true;
+            sidebar.Controls.Add(gameStatusLabel);
+            tt.SetToolTip(gameStatusLabel, "Detecta automaticamente se o Monster Hunter Wilds está aberto e quando o save é atualizado. Abrir o jogo não é necessário pra detectar a instalação.");
+            chkWatch = new CheckBox();
+            chkWatch.Text = "Monitorar jogo/save";
+            chkWatch.ForeColor = Txt;
+            chkWatch.AutoSize = true;
+            chkWatch.Location = new Point(14, 104);
+            chkWatch.Checked = cfg.AutoWatch;
+            chkWatch.CheckedChanged += delegate
+            {
+                cfg.AutoWatch = chkWatch.Checked;
+                SaveConfig();
+                if (chkWatch.Checked) { if (tmMonitor != null) tmMonitor.Start(); MonitorTick(); }
+                else if (tmMonitor != null) { tmMonitor.Stop(); gameStatusLabel.Text = "○ Monitoramento desligado"; gameStatusLabel.ForeColor = Muted; }
+            };
+            sidebar.Controls.Add(chkWatch);
+            tt.SetToolTip(chkWatch, "Vigia o processo do jogo, o save e o arquivo de inventário exportado. Mudanças no export em texto (JSON/TXT) são importadas sozinhas.");
+
             Label sideTitle = new Label();
             sideTitle.Text = "ARMAS";
             sideTitle.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
             sideTitle.ForeColor = Gold;
-            sideTitle.Location = new Point(14, 92);
+            sideTitle.Location = new Point(14, 128);
             sideTitle.AutoSize = true;
             sidebar.Controls.Add(sideTitle);
 
-            int y = 116;
+            int y = 152;
             foreach (string w in Data.Weapons())
             {
                 Button b = new Button();
@@ -805,6 +837,13 @@ namespace MHWildsFarmCheck
                 foreach (BuildDef b in Data.OfWeapon(startWeapon)) if (b.Id == cfg.BuildId) { buildCombo.SelectedItem = b; break; }
             }
             if (currentBuild == null && buildCombo.Items.Count > 0) buildCombo.SelectedIndex = 0;
+
+            try { ScanGameText(); } catch { }
+            tmMonitor = new System.Windows.Forms.Timer();
+            tmMonitor.Interval = 3000;
+            tmMonitor.Tick += delegate { MonitorTick(); };
+            MonitorTick();
+            if (cfg.AutoWatch) tmMonitor.Start();
 
             if (cfg.AutoCheck && !string.IsNullOrEmpty(cfg.UpdateUrl))
             {
@@ -1254,6 +1293,8 @@ namespace MHWildsFarmCheck
                     if (d.ContainsKey("autoCheck")) cfg.AutoCheck = Convert.ToBoolean(d["autoCheck"]);
                     if (d.ContainsKey("ignoredUpdateVersion")) cfg.IgnoredUpdateVersion = Convert.ToString(d["ignoredUpdateVersion"]);
                     if (d.ContainsKey("hunterRank")) cfg.HunterRank = Convert.ToInt32(d["hunterRank"]);
+                    if (d.ContainsKey("autoWatch")) cfg.AutoWatch = Convert.ToBoolean(d["autoWatch"]);
+                    if (d.ContainsKey("exporterPath")) cfg.ExporterPath = Convert.ToString(d["exporterPath"]);
                     if (d.ContainsKey("checked") && d["checked"] is Dictionary<string, object>)
                     {
                         foreach (KeyValuePair<string, object> kv in (Dictionary<string, object>)d["checked"])
@@ -1274,6 +1315,8 @@ namespace MHWildsFarmCheck
                 d["autoCheck"] = cfg.AutoCheck;
                 d["ignoredUpdateVersion"] = cfg.IgnoredUpdateVersion;
                 d["hunterRank"] = cfg.HunterRank;
+                d["autoWatch"] = cfg.AutoWatch;
+                d["exporterPath"] = cfg.ExporterPath;
                 d["checked"] = cfg.Checked;
                 JavaScriptSerializer js = new JavaScriptSerializer();
                 string tmp = cfgPath + ".tmp";
@@ -1387,7 +1430,7 @@ namespace MHWildsFarmCheck
             return result;
         }
 
-        void DetectGame()
+        string ScanGameText()
         {
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("VERIFICAÇÃO DO MONSTER HUNTER WILDS NESTE PC");
@@ -1436,7 +1479,7 @@ namespace MHWildsFarmCheck
                 sb.AppendLine("     " + gameFolder);
                 sb.AppendLine("     Executável do jogo: " + (exe ? "OK" : "não achei MonsterHunterWilds.exe"));
                 sb.AppendLine("     REFramework: " + (reframe ? "OK (exportador de inventário pode funcionar)" : "não encontrado"));
-                statusLabel.Text = "Jogo encontrado na Steam.";
+                // (status da sidebar é atualizado pelo monitor)
             }
             else
             {
@@ -1483,40 +1526,124 @@ namespace MHWildsFarmCheck
                 sb.AppendLine("[--] Save não localizado em userdata/*/2246340.");
                 sb.AppendLine("     Se você joga em outra conta Steam, abra o jogo uma vez e tente de novo.");
             }
-            MessageBox.Show(sb.ToString(), "Detectar meu jogo");
+            return sb.ToString();
+        }
+
+        void DetectGame()
+        {
+            MessageBox.Show(ScanGameText(), "Detectar meu jogo");
+        }
+
+        string ResolveExporterPath()
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(cfg.ExporterPath) && File.Exists(cfg.ExporterPath)) return cfg.ExporterPath;
+                if (!string.IsNullOrEmpty(detectedGameFolder))
+                {
+                    string[] candidates = new string[]
+                    {
+                        Path.Combine(detectedGameFolder, "reframework\\data\\MHWildsBuild_Export\\inventory.mhwb"),
+                        Path.Combine(detectedGameFolder, "inventory.json"),
+                        Path.Combine(detectedGameFolder, "reframework\\data\\inventory.json")
+                    };
+                    foreach (string c in candidates) if (File.Exists(c)) return c;
+                }
+            }
+            catch { }
+            return "";
+        }
+
+        void MonitorTick()
+        {
+            try
+            {
+                if (gameStatusLabel == null) return;
+                if (!cfg.AutoWatch) { gameStatusLabel.Text = "○ Monitoramento desligado"; gameStatusLabel.ForeColor = Muted; return; }
+                bool running = false;
+                try { running = System.Diagnostics.Process.GetProcessesByName("MonsterHunterWilds").Length > 0; } catch { }
+                string saveInfo = "save não localizado";
+                bool saveChanged = false;
+                if (!string.IsNullOrEmpty(detectedSaveFolder))
+                {
+                    string p = Path.Combine(detectedSaveFolder, "data001Slot.bin");
+                    if (File.Exists(p))
+                    {
+                        DateTime wt = File.GetLastWriteTime(p);
+                        if (lastSaveWrite == DateTime.MinValue) lastSaveWrite = wt;
+                        else if (wt > lastSaveWrite) { lastSaveWrite = wt; saveChanged = true; }
+                        saveInfo = "save " + lastSaveWrite.ToString("HH:mm");
+                    }
+                }
+                string expInfo = "";
+                string expPath = ResolveExporterPath();
+                if (!string.IsNullOrEmpty(expPath) && File.Exists(expPath))
+                {
+                    DateTime wt = File.GetLastWriteTime(expPath);
+                    if (lastExportWrite == DateTime.MinValue) lastExportWrite = wt;
+                    else if (wt > lastExportWrite)
+                    {
+                        lastExportWrite = wt;
+                        if (expPath.EndsWith(".json") || expPath.EndsWith(".txt"))
+                        {
+                            int marked = ImportInventoryFile(expPath);
+                            expInfo = " · inventário: +" + marked + " itens";
+                            if (marked >= 0) statusLabel.Text = "Inventário do jogo importado automaticamente: " + marked + " novo(s) item(ns) marcado(s).";
+                        }
+                        else expInfo = " · export atualizado";
+                    }
+                    else expInfo = " · export " + lastExportWrite.ToString("HH:mm");
+                }
+                gameStatusLabel.Text = (running ? "● Jogo aberto" : "○ Jogo fechado") + " · " + saveInfo + expInfo + (saveChanged ? " · save atualizado!" : "");
+                gameStatusLabel.ForeColor = running ? Green : Muted;
+                if (saveChanged) statusLabel.Text = "Save do jogo atualizado às " + lastSaveWrite.ToString("HH:mm") + ". Reexporte o inventário no jogo pra marcar itens novos.";
+            }
+            catch { }
+        }
+
+        int ImportInventoryFile(string path)
+        {
+            try
+            {
+                string rawText = File.ReadAllText(path);
+                string normInv = NormText(rawText);
+                int marked = 0;
+                foreach (BuildDef b in Data.Builds)
+                {
+                    for (int i = 0; i < b.Items.Count; i++)
+                    {
+                        string key = b.Id + ":" + i;
+                        if (cfg.Checked.ContainsKey(key) && cfg.Checked[key]) continue;
+                        foreach (string cand in NameCandidates(b.Items[i].Name))
+                        {
+                            if (normInv.Contains(cand)) { cfg.Checked[key] = true; marked++; break; }
+                        }
+                    }
+                }
+                SaveConfig();
+                RebuildList(false);
+                return marked;
+            }
+            catch { return -1; }
         }
 
         void ImportInventory()
         {
             OpenFileDialog dlg = new OpenFileDialog();
             dlg.Filter = "Inventário exportado (*.json;*.txt)|*.json;*.txt|Todos os arquivos (*.*)|*.*";
-            dlg.Title = "Escolha o arquivo exportado pelo jogo (ex.: Monster Hunter Armory Exporter)";
+            dlg.Title = "Escolha o arquivo exportado pelo jogo (JSON/TXT com nomes)";
             if (!string.IsNullOrEmpty(detectedGameFolder) && Directory.Exists(detectedGameFolder)) dlg.InitialDirectory = detectedGameFolder;
             if (dlg.ShowDialog() != DialogResult.OK) return;
-            string rawText = "";
-            try { rawText = File.ReadAllText(dlg.FileName); }
-            catch (Exception ex) { MessageBox.Show("Não consegui ler o arquivo:\n" + ex.Message, "Ops"); return; }
-            string normInv = NormText(rawText);
-            int marked = 0;
-            foreach (BuildDef b in Data.Builds)
-            {
-                for (int i = 0; i < b.Items.Count; i++)
-                {
-                    string key = b.Id + ":" + i;
-                    if (cfg.Checked.ContainsKey(key) && cfg.Checked[key]) continue;
-                    foreach (string cand in NameCandidates(b.Items[i].Name))
-                    {
-                        if (normInv.Contains(cand)) { cfg.Checked[key] = true; marked++; break; }
-                    }
-                }
-            }
+            cfg.ExporterPath = dlg.FileName;
+            try { lastExportWrite = File.GetLastWriteTime(dlg.FileName); } catch { }
             SaveConfig();
+            int marked = ImportInventoryFile(dlg.FileName);
             RebuildList(true);
             if (marked > 0)
-                MessageBox.Show(marked + " item(ns) foram encontrados no arquivo exportado e marcados em todas as builds.\n\nConfira a lista (pode haver falso positivo) e desmarque o que não for.",
+                MessageBox.Show(marked + " item(ns) foram encontrados no arquivo exportado e marcados em todas as builds.\n\nEsse arquivo agora é monitorado: quando ele mudar no jogo, a importação roda sozinha.\nConfira a lista (pode haver falso positivo) e desmarque o que não for.",
                     "Importação do inventário");
             else
-                MessageBox.Show("Nenhum item desta(s) build(s) foi reconhecido no arquivo.\n\nO exportador precisa gravar os NOMES (armaduras/decorações/weapons) — o Monster Hunter Armory Exporter faz isso. Confira também se o arquivo é o export completo.",
+                MessageBox.Show("Nenhum item foi reconhecido nesse arquivo (ele foi memorizado pra monitoramento mesmo assim).\n\nO export precisa ser em TEXTO (JSON/TXT) com os NOMES das peças/decos. Arquivos criptografados (.mhwb, ex.: exportador do Monster Hunter Armory) não são legíveis pelo app.",
                     "Importação do inventário");
         }
 
@@ -1538,7 +1665,9 @@ namespace MHWildsFarmCheck
                 "• \"O app lê meu save?\" Não. O save é criptografado; o app só LOCALIZA instalação e arquivos (Detectar meu jogo). Pra conferir inventário automaticamente, use \"Importar inventário exportado\" com o JSON de um exportador via REFramework (ex.: Monster Hunter Armory Exporter).\n" +
                 "• \"Onde meu progresso fica salvo?\" No arquivo farmcheck_config.json ao lado do .exe. Copie a pasta inteira pra levar o progresso junto; o .zip público não inclui esse arquivo.\n" +
                 "• \"Como atualizo o app?\" Botão dourado ATUALIZAR APP no topo (ou \"Atualizar app\" no rodapé). Com a URL do manifest configurada, ele baixa a versão nova do GitHub, confere o SHA256 e se atualiza sozinho.\n\n" +
-                "O QUE HÁ DE NOVO (v1.3.0)\n" +
+                "O QUE HÁ DE NOVO\n" +
+                "- v1.4.0: detecção automática ao abrir (jogo aberto/fechado, save atualizado), monitoramento do export de inventário e importação automática quando o arquivo muda.\n" +
+                "- v1.3.0: fotos, monstro-alvo, Próximo farm, Atualizar no topo.\n" +
                 "- Fotos dos conjuntos/peças e monstro-alvo em cada item\n" +
                 "- Botão Próximo farm + contagem por seção (ex.: ARMADURA 2/5)\n" +
                 "- Tooltips explicativos e esta ajuda integrada\n" +

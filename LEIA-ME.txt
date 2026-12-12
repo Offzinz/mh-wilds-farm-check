@@ -1,4 +1,4 @@
-MH WILDS · FARM CHECK v1.3.1 — app portátil de checklist de farm (14 armas)
+MH WILDS · FARM CHECK v1.4.0 — app portátil de checklist de farm (14 armas)
 ==============================================================================
 
 COMO USAR
@@ -19,7 +19,13 @@ COMO USAR
 
 DETECTAR O JOGO / IMPORTAR INVENTÁRIO
 -------------------------------------
-- "Detectar meu jogo": procura a instalação na Steam (appmanifest 2246340)
+- "Monitorar jogo/save" (ligado por padrão): ao abrir o app ele já procura
+  a instalação e o save, mostra "Jogo aberto/fechado" e quando o save é
+  atualizado — você não precisa abrir o jogo antes de usar o app.
+  Se o arquivo de inventário exportado em TEXTO (JSON/TXT) mudar, ele é
+  importado automaticamente. Arquivos criptografados (.mhwb) só são
+  detectados como "export atualizado" (não dá pra ler os itens deles).
+- "Detectar meu jogo": mostra o relatório completo da busca.
   e o save (userdata\...\2246340\remote\win64_save), mostrando os arquivos
   e a data. O save é criptografado — o app não lê o inventário dele direto
   (e nunca mexe no arquivo, sem risco de corromper).

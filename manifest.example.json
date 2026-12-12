@@ -1,6 +1,6 @@
 {
-  "version": "1.3.1",
-  "downloadUrl": "https://github.com/SEU_USUARIO/mh-wilds-farm-check/releases/download/v1.3.1/MHWildsFarmCheck.exe",
+  "version": "1.4.0",
+  "downloadUrl": "https://github.com/SEU_USUARIO/mh-wilds-farm-check/releases/download/v1.4.0/MHWildsFarmCheck.exe",
   "sha256": "",
-  "notes": "v1.3.1: fotos das peças, monstro-alvo por item, Próximo farm, Atualizar no topo, tooltips, contagem por seção e ajuda/FAQ integrada."
+  "notes": "v1.4.0: detecção automática do jogo/save ao abrir, monitoramento do processo e do export de inventário com importação automática."
 }
