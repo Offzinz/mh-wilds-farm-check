@@ -1,0 +1,57 @@
+MH WILDS · FARM CHECK v1.1.0 — app portátil de checklist de farm (14 armas)
+==============================================================================
+
+COMO USAR
+---------
+1. Abra o MHWildsFarmCheck.exe (não instala nada; copie pra qualquer pasta).
+2. Escolha a ARMA na esquerda e a BUILD no topo.
+3. Marque cada item conforme for farmando: arma/rolls, armadura, decos,
+   talismã e a ordem de farm. O % da build fica no canto superior direito.
+   O progresso salva sozinho no farmcheck_config.json ao lado do .exe.
+
+DETECTAR O JOGO / IMPORTAR INVENTÁRIO
+-------------------------------------
+- "Detectar meu jogo": procura a instalação na Steam (appmanifest 2246340)
+  e o save (userdata\...\2246340\remote\win64_save), mostrando os arquivos
+  e a data. O save é criptografado — o app não lê o inventário dele direto
+  (e nunca mexe no arquivo, sem risco de corromper).
+- "Importar inventário exportado": se você exportar o inventário dentro do
+  jogo com um mod REFramework (ex.: Monster Hunter Armory Inventory
+  Exporter), aponte o JSON aqui e o app marca sozinho os itens que você
+  já tem. Sem REFramework instalado, essa parte é manual na checklist.
+
+AUTO-UPDATE (correção de bugs / builds novas)
+---------------------------------------------
+1. Quem publica: sobe o novo .exe numa Release do GitHub e mantém um
+   manifest.json assim (veja manifest.example.json):
+     { "version": "1.1.0", "downloadUrl": "https://.../MHWildsFarmCheck.exe",
+       "sha256": "...", "notes": "..." }
+2. No app: botão "URL de atualização…" → cole a URL RAW do manifest.json.
+3. Com "verificar ao abrir" ligado, ele baixa, confere o SHA256, fecha,
+   troca o .exe e reabre atualizado. Clicar "Não" ignora só aquela versão.
+
+PUBLICAR NO GITHUB (1 comando)
+------------------------------
+Na pasta do projeto:
+  powershell -ExecutionPolicy Bypass -File .\publicar-github.ps1
+O script instala Git/GitHub CLI se faltar, faz o login no navegador
+(gh auth login), cria o repo, faz push, cria a Release com o .exe,
+gera o manifest.json e imprime a URL Raw pronta pra colar no app.
+Use -Private para o repositório começar privado.
+
+RECOMPILAR
+----------
+  powershell -ExecutionPolicy Bypass -File .\build.ps1
+(usa o csc do .NET Framework que já vem no Windows — sem instalar Python/SDK)
+
+BUILDS INCLUÍDAS (meta ver. 1.043)
+----------------------------------
+Transmachado: Resentment DPS, Elemental Gogmazios, orçamento pré-HR100 ·
+Lâminas Duais: meta WEX/Flayer e versão HR100 farmável ·
+Espada Longa: Gore Soul e Gogmazios ·
+Espadão: Raw Gore (com Immolator Blade/Düsterstolz craftadas) ·
+Martelo: Black Eclipse · Berrante: Udra Ebony (DPS) ·
+Espada e Escudo: Elemental Gogmazios · Lança: DPS Binding Counter ·
+Lança-Canhão: Full Burst · Machado Carregado: Gog Coalescence (Savage Axe) ·
+Glaive-Inseto: Gore Flayer · Besta Leve: Gogmazios Coalescence ·
+Besta Pesada: Seregios Spread · Arco: Golden Age Elemental
