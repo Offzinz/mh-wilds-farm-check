@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "downloadUrl": "https://github.com/SEU_USUARIO/mh-wilds-farm-check/releases/download/v1.1.0/MHWildsFarmCheck.exe",
+  "version": "1.2.0",
+  "downloadUrl": "https://github.com/SEU_USUARIO/mh-wilds-farm-check/releases/download/v1.2.0/MHWildsFarmCheck.exe",
   "sha256": "",
-  "notes": "v1.1.0: builds das 14 armas, detectar jogo (Steam/save) e importar inventário exportado."
+  "notes": "v1.2.0: campo de HR do jogador com recomendação de build por rank + builds de progressão HR21-41."
 }

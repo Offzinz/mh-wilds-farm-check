@@ -2,14 +2,15 @@
 
 App **portátil** (um único `.exe`, sem instalar nada) de checklist de farm para o **Monster Hunter Wilds**, com builds para as **14 armas**.
 
-![platform](https://img.shields.io/badge/platform-Windows-lightgrey) ![version](https://img.shields.io/badge/version-1.1.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![platform](https://img.shields.io/badge/platform-Windows-lightgrey) ![version](https://img.shields.io/badge/version-1.2.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 ## Como usar
 
 1. Baixe `MHWildsFarmCheck.exe` na aba [**Releases**](../../releases).
 2. Abra o `.exe` (pode ficar em qualquer pasta ou pen drive).
-3. Escolha a **arma** na esquerda e a **build** no topo.
-4. Marque cada item conforme for farmando: arma e rolls Gogma, peças de armadura, decorações, talismã e a ordem de farm. A barra mostra o % da build e o progresso salva sozinho.
+3. Informe seu **HR** (Hunter Rank) no campo no topo da barra lateral — o app recomenda automaticamente a melhor build da arma pro seu rank e pode filtrar só as builds que você já consegue montar.
+4. Escolha a **arma** na esquerda e a **build** no topo (o seletor mostra o HR mínimo de cada build, ex.: `[HR41+]`).
+5. Marque cada item conforme for farmando: arma e rolls Gogma, peças de armadura, decorações, talismã e a ordem de farm. A barra mostra o % da build e o progresso salva sozinho.
 
 ### Detecção do jogo
 

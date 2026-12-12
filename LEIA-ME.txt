@@ -1,11 +1,15 @@
-MH WILDS · FARM CHECK v1.1.0 — app portátil de checklist de farm (14 armas)
+MH WILDS · FARM CHECK v1.2.0 — app portátil de checklist de farm (14 armas)
 ==============================================================================
 
 COMO USAR
 ---------
 1. Abra o MHWildsFarmCheck.exe (não instala nada; copie pra qualquer pasta).
 2. Escolha a ARMA na esquerda e a BUILD no topo.
-3. Marque cada item conforme for farmando: arma/rolls, armadura, decos,
+3. Informe seu HR (Hunter Rank) no campo "SEU HR" na barra lateral:
+   o app recomenda a melhor build da arma pro seu rank, avisa quando a
+   build selecionada pede um HR maior e tem o filtro "Só builds do meu HR".
+   As builds aparecem ordenadas por HR mínimo no seletor ([HR41+] etc.).
+4. Marque cada item conforme for farmando: arma/rolls, armadura, decos,
    talismã e a ordem de farm. O % da build fica no canto superior direito.
    O progresso salva sozinho no farmcheck_config.json ao lado do .exe.
 

@@ -10,6 +10,7 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using System.Text.RegularExpressions;
+using System.Linq;
 using Microsoft.Win32;
 
 namespace MHWildsFarmCheck
@@ -30,10 +31,11 @@ namespace MHWildsFarmCheck
         public string Name;
         public string Icon;
         public string Summary;
+        public int MinHR = 100;
         public List<FarmItem> Items = new List<FarmItem>();
         public BuildDef(string id, string weapon, string icon, string name, string summary)
         { Id = id; Weapon = weapon; Icon = icon; Name = name; Summary = summary; }
-        public override string ToString() { return Name; }
+        public override string ToString() { return Name + "  [HR" + MinHR + "+]"; }
         public BuildDef Add(string section, string name, string detail, int priority)
         { Items.Add(new FarmItem(section, name, detail, priority)); return this; }
     }
@@ -46,6 +48,7 @@ namespace MHWildsFarmCheck
         public string UpdateUrl = "";
         public bool AutoCheck = true;
         public string IgnoredUpdateVersion = "";
+        public int HunterRank = 0;
     }
 
     public static class Data
@@ -113,7 +116,7 @@ namespace MHWildsFarmCheck
                     "As peças Gogmazios α/β vêm das missões do Gogmazios. Fulgur Helm β e Mizutsune Mail β são R6 e precisam de Transcendência.", 2));
 
             Builds.Add(new BuildDef("sa_budget", "Transmachado", "◆", "Sem Gogma — Resentment orçamento (pré-HR100)",
-                "Nu Udra β ×4 · Resentment 5 + Bad Blood II · WEX 5 · Gríðr's Landmaker (veneno)")
+                "Nu Udra β ×4 · Resentment 5 + Bad Blood II · WEX 5 · Gríðr's Landmaker (veneno)") { MinHR = 41 }
                 .Add(SEC_ARMA, "Gríðr's Landmaker (Rathian, veneno, slots 3-2-1)",
                     "Arma craftada R8, sem roll nenhum. Decos: Quickswitch/Handicraft [3] + Enhancer II [2] + Enhancer [1] (Rapid Morph 3 + Power Prolonger 3).", 2)
                 .Add(SEC_ARM, "Udra Mirehelm β + Miremail β + Mirecoil β + Miregreaves β",
@@ -335,6 +338,71 @@ namespace MHWildsFarmCheck
                 .Add(SEC_ARM, "Gogmazios Greaves α — Agitator 1 · Peak 2", "Decos: Challenger [3] + Refresh [2] + Sane [1].", 1)
                 .Add(SEC_TAL, "Golden Age Charm rolado: Critical Eye 3 + WEX 1 (slots 1-1-W1)",
                     "Salvar roll com Critical Eye 3; o slot de arma leva Critical [1] pro Crit Boost 4. Mantle: Evasion.", 1));
+
+            // ---------------- PROGRESSÃO (recomendadas pelo HR) ----------------
+            Builds.Add(new BuildDef("sa_early", "Transmachado", "◆", "Início do High Rank (set R6)",
+                "Fond Farewell I (água) · Power Prolonger 3 · Burst 3 + Counterstrike 3 · sem Gogma, sem Arch-Tempered")
+                { MinHR = 21 }
+                .Add(SEC_ARMA, "Fond Farewell I (Mizutsune, craftada R6)",
+                    "Decos: Enhancer II [2] + Enhancer [1] (Power Prolonger 3). Slot 2-1-1 — completar com o que tiver.", 2)
+                .Add(SEC_ARM, "G. Rathalos Helm β", "Decos: Counter Jewel ×2.", 1)
+                .Add(SEC_ARM, "Mizutsune Mail β", "Decos: Counter Jewel. Rathalos Flare + Mizutsune Prowess (2pc cada).", 1)
+                .Add(SEC_ARM, "G. Rathalos Vambraces β", "Peça Rathalos β do set R6.", 1)
+                .Add(SEC_ARM, "Blango Coil β", "Peça de cintura do set R6.", 1)
+                .Add(SEC_ARM, "Mizutsune Greaves β", "Decos: Challenger Jewel.", 1)
+                .Add(SEC_TAL, "Exploiter Charm III", "Talismã craftável (pede Hunter Symbol III). Mantle: qualquer um.", 1)
+                .Add(SEC_FARM, "Farm: Guardian Rathalos/Mizutsune R6 → decos Enhancer/Counter → recompensa sobrando vira mingau pro HR41+",
+                    "Quando bater HR41, troca pra build Sem Gogma (Nu Udra β); no HR100, pras metas Resentment/Elemental.", 1));
+
+            Builds.Add(new BuildDef("db_hr21", "Lâminas Duais", "◆", "Progressão HR21–40",
+                "Wyvern Lovers · Burst 4 + Burst Boost · Crit Boost 5 · Adrenaline Rush 2 (troca pro HR41 ao chegar lá)")
+                { MinHR = 21 }
+                .Add(SEC_ARMA, "Wyvern Lovers (Rathalos, fogo)",
+                    "Decos: Critical II [2] (Crit Boost 5) + Blaze [1]. Slot 3-3-1 vazio no vídeo — preencher quando der.", 2)
+                .Add(SEC_ARM, "G. Ebony Helm β — Burst 2", "Decos: livres por enquanto.", 1)
+                .Add(SEC_ARM, "Rathalos Mail β — Adrenaline Rush 2", "Decos: livres por enquanto.", 1)
+                .Add(SEC_ARM, "G. Ebony Braces β — Burst 1", "Decos: livres por enquanto.", 1)
+                .Add(SEC_ARM, "G. Ebony Coil β — Burst 1", "Decos: livres por enquanto.", 1)
+                .Add(SEC_ARM, "Rathalos Greaves β — Evade Window 2", "Decos: livres por enquanto.", 1)
+                .Add(SEC_TAL, "Talismã: o melhor que tiver (prioridade Adrenaline/WEX/Counterstrike)",
+                    "Sem talismã obrigatório nesta faixa. Mantle: Corrupted.", 1));
+
+            Builds.Add(new BuildDef("db_hr41", "Lâminas Duais", "◆", "Progressão HR41 — Black Eclipse II",
+                "4× Gore · Black Eclipse II · Antivirus 3 · Crit Boost 5 · Adrenaline Rush 3")
+                { MinHR = 41 }
+                .Add(SEC_ARMA, "Wyvern Lovers (Rathalos, fogo)", "Decos: Critical II [2] + Blaze [1].", 2)
+                .Add(SEC_ARM, "Gore Helm β — Evade Window 1 · Gore 1/4", "Decos: livres (preencher ao farmar).", 1)
+                .Add(SEC_ARM, "Gore Mail α — Antivirus 1 (Gore 2/4)", "Decos: livres por enquanto.", 1)
+                .Add(SEC_ARM, "G. Arkveld Vambraces β — WEX 2", "Decos: livres por enquanto.", 1)
+                .Add(SEC_ARM, "Gore Coil β — Constitution 2 (Gore 3/4)", "Decos: livres por enquanto.", 1)
+                .Add(SEC_ARM, "Gore Greaves β — Antivirus 1 (Gore 4/4 = Black Eclipse II)",
+                    "Decos: Sane [1] (completa Antivirus 3).", 2)
+                .Add(SEC_TAL, "Counterattack Charm III (Adrenaline Rush 3)", "Craftável, sem roll. Mantle: Corrupted.", 1));
+
+            Builds.Add(new BuildDef("ls_hr40", "Espada Longa", "◆", "Progressão HR40–100",
+                "Stahlrecht + Critical Element 3 · WEX 5 · Maximum Might 3 · Quick Sheathe 3 · Black Eclipse")
+                { MinHR = 40 }
+                .Add(SEC_ARMA, "Stahlrecht (Gore Magala, dragão, +20% afinidade)",
+                    "Critical Element 3 intrínseco. Decos: Critical III [3] + Critical II [2] (Crit Boost 5). Qualquer LS boa com elemento serve.", 2)
+                .Add(SEC_ARM, "G. Rathalos Helm β — WEX 1 · Scorcher", "Decos: Mighty [2] ×2.", 1)
+                .Add(SEC_ARM, "Gore Mail α — Antivirus 1 (peça Gore)", "Decos: livres por enquanto.", 1)
+                .Add(SEC_ARM, "G. Arkveld Vambraces β — WEX 2", "Decos: Sheath [1] ×3 (Quick Sheathe 3 — prioridade alta).", 2)
+                .Add(SEC_ARM, "G. Rathalos Coil β — Scorcher", "Decos: Mighty [2] + Sane [1] + Steadfast [1].", 1)
+                .Add(SEC_ARM, "Gore Greaves β — Antivirus 1", "Decos: Steadfast [1] ×2. Fecha Black Eclipse + Antivirus 3.", 1)
+                .Add(SEC_TAL, "Exploiter Charm II (Hunter Symbol III, HR41)",
+                    "Sem decos de Sheath ainda, usa Sheathe Charm II e aceita WEX 3. Mantle: Corrupted.", 1));
+
+            Builds.Add(new BuildDef("gs_hr40", "Espadão", "◆", "Progressão HR40 — carrega até o HR100",
+                "High Lagia Blade · Agitator 5 · Focus 3 · Crit Boost 5 · Counterstrike 3 · Black Eclipse")
+                { MinHR = 40 }
+                .Add(SEC_ARMA, "High Lagia Blade (Lagiacrus, trovão 550)",
+                    "Focus 2 intrínseco. Decos: Critical III [3] + Critical II [2] (Crit Boost 5) + Focus [1] (Focus 3).", 2)
+                .Add(SEC_ARM, "G. Fulgur Helm β — Agitator 2 · Second Wind", "Decos: Counter [2].", 1)
+                .Add(SEC_ARM, "Arkvulcan Mail β — WEX 1", "Decos: Tenderizer [3] + Counter [2].", 1)
+                .Add(SEC_ARM, "G. Fulgur Vambraces β — Maximum Might 1", "Decos: Mighty [2] ×2.", 1)
+                .Add(SEC_ARM, "Gore Coil β — Constitution 2 (peça Gore)", "Decos: Challenger [3] + Counter [2].", 1)
+                .Add(SEC_ARM, "Gore Greaves β — Antivirus 1", "Decos: Chain [3] + Sane [1] ×2 (Antivirus 3).", 2)
+                .Add(SEC_TAL, "Challenger Charm II (Agitator 2 craftável)", "Fecha Agitator 5 com o Challenger da cintura. Mantle: Corrupted.", 1));
         }
 
         public static List<string> Weapons()
@@ -353,7 +421,7 @@ namespace MHWildsFarmCheck
 
     public class MainForm : Form
     {
-        public const string CurrentVersion = "1.1.0";
+        public const string CurrentVersion = "1.2.0";
         static readonly Color BG = Color.FromArgb(18, 21, 28);
         static readonly Color PanelBg = Color.FromArgb(23, 27, 36);
         static readonly Color CardBg = Color.FromArgb(32, 38, 52);
@@ -379,6 +447,9 @@ namespace MHWildsFarmCheck
         Panel scrollPanel, progressFill, progPanel;
         string detectedGameFolder = "";
         string detectedSaveFolder = "";
+        NumericUpDown hrInput;
+        CheckBox chkMyHr;
+        Label recLabel;
         FlowLayoutPanel flowPanel;
         Label emptyLabel;
 
@@ -433,15 +504,54 @@ namespace MHWildsFarmCheck
             sidebar.Width = 198;
             sidebar.BackColor = PanelBg;
             sidebar.AutoScroll = true;
+            Label hrTitle = new Label();
+            hrTitle.Text = "SEU HR (Hunter Rank)";
+            hrTitle.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+            hrTitle.ForeColor = Gold;
+            hrTitle.Location = new Point(14, 12);
+            hrTitle.AutoSize = true;
+            sidebar.Controls.Add(hrTitle);
+            hrInput = new NumericUpDown();
+            hrInput.Location = new Point(14, 34);
+            hrInput.Size = new Size(82, 26);
+            hrInput.Minimum = 0;
+            hrInput.Maximum = 999;
+            hrInput.BackColor = CardBg;
+            hrInput.ForeColor = Txt;
+            hrInput.Font = new Font("Segoe UI", 11f, FontStyle.Bold);
+            hrInput.BorderStyle = BorderStyle.FixedSingle;
+            hrInput.Value = Math.Min(999, Math.Max(0, cfg.HunterRank));
+            sidebar.Controls.Add(hrInput);
+            Label hrHint = new Label();
+            hrHint.Text = "0 = sem HR";
+            hrHint.ForeColor = Muted;
+            hrHint.Font = new Font("Segoe UI", 8f);
+            hrHint.Location = new Point(102, 39);
+            hrHint.Size = new Size(92, 18);
+            sidebar.Controls.Add(hrHint);
+            chkMyHr = new CheckBox();
+            chkMyHr.Text = "Só builds do meu HR";
+            chkMyHr.ForeColor = Txt;
+            chkMyHr.AutoSize = true;
+            chkMyHr.Location = new Point(14, 64);
+            chkMyHr.CheckedChanged += delegate { RefreshBuildCombo(true); };
+            sidebar.Controls.Add(chkMyHr);
+            hrInput.ValueChanged += delegate
+            {
+                cfg.HunterRank = (int)hrInput.Value;
+                SaveConfig();
+                RefreshBuildCombo(true);
+            };
+
             Label sideTitle = new Label();
             sideTitle.Text = "ARMAS";
             sideTitle.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
             sideTitle.ForeColor = Gold;
-            sideTitle.Location = new Point(14, 12);
+            sideTitle.Location = new Point(14, 92);
             sideTitle.AutoSize = true;
             sidebar.Controls.Add(sideTitle);
 
-            int y = 40;
+            int y = 116;
             foreach (string w in Data.Weapons())
             {
                 Button b = new Button();
@@ -525,14 +635,26 @@ namespace MHWildsFarmCheck
             summaryLabel = new Label();
             summaryLabel.ForeColor = Cyan;
             summaryLabel.Font = new Font("Segoe UI", 9f);
-            summaryLabel.Location = new Point(18, 82);
-            summaryLabel.Size = new Size(640, 34);
-            summaryLabel.MaximumSize = new Size(640, 34);
+            summaryLabel.Location = new Point(18, 80);
+            summaryLabel.Size = new Size(640, 28);
+            summaryLabel.MaximumSize = new Size(640, 28);
             main.Controls.Add(summaryLabel);
+
+            recLabel = new Label();
+            recLabel.Text = "Informe seu HR na esquerda — eu recomendo a build certa pro seu rank.";
+            recLabel.ForeColor = Muted;
+            recLabel.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+            recLabel.BackColor = PanelBg;
+            recLabel.Location = new Point(18, 110);
+            recLabel.Size = new Size(640, 26);
+            recLabel.MaximumSize = new Size(640, 26);
+            recLabel.AutoEllipsis = true;
+            recLabel.TextAlign = ContentAlignment.MiddleLeft;
+            main.Controls.Add(recLabel);
 
             // Filter row
             Panel filterRow = new Panel();
-            filterRow.Location = new Point(18, 118);
+            filterRow.Location = new Point(18, 142);
             filterRow.Size = new Size(700, 30);
             filterRow.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             main.Controls.Add(filterRow);
@@ -568,7 +690,7 @@ namespace MHWildsFarmCheck
 
             // Checklist scroll
             scrollPanel = new Panel();
-            scrollPanel.Location = new Point(18, 156);
+            scrollPanel.Location = new Point(18, 174);
             scrollPanel.Size = new Size(700, 400);
             scrollPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
             scrollPanel.BackColor = BG;
@@ -628,6 +750,7 @@ namespace MHWildsFarmCheck
                 {
                     progPanel.Left = main.ClientSize.Width - 242;
                     if (summaryLabel != null) summaryLabel.Width = Math.Max(300, progPanel.Left - 40);
+                    if (recLabel != null && summaryLabel != null) recLabel.Width = summaryLabel.Width;
                     // Larguras manuais: painéis criados em código não têm o tamanho "de design" esperado pelo Anchor
                     if (scrollPanel != null) scrollPanel.Width = Math.Max(420, main.ClientSize.Width - 36);
                     if (filterRow != null) filterRow.Width = Math.Max(420, main.ClientSize.Width - 36);
@@ -682,17 +805,80 @@ namespace MHWildsFarmCheck
                 if (sel) kv.Value.FlatAppearance.BorderColor = GoldDark;
             }
             titleLabel.Text = weapon;
+            RefreshBuildCombo(false);
+            if (save) SaveConfig();
+        }
+
+        BuildDef RecommendedBuild(string weapon)
+        {
+            List<BuildDef> all = Data.OfWeapon(weapon);
+            if (all.Count == 0) return null;
+            if (cfg.HunterRank <= 0) return all[0];
+            BuildDef best = null;
+            BuildDef next = null;
+            foreach (BuildDef b in all)
+            {
+                if (b.MinHR <= cfg.HunterRank && (best == null || b.MinHR > best.MinHR)) best = b;
+                if (next == null || b.MinHR < next.MinHR) next = b;
+            }
+            return best != null ? best : next;
+        }
+
+        void RefreshBuildCombo(bool keepSelection)
+        {
+            if (string.IsNullOrEmpty(cfg.Weapon) || buildCombo == null) return;
+            BuildDef prev = currentBuild;
+            bool myHrOnly = chkMyHr != null && chkMyHr.Checked;
             rebuilding = true;
             buildCombo.Items.Clear();
-            foreach (BuildDef b in Data.OfWeapon(weapon)) buildCombo.Items.Add(b);
+            List<BuildDef> filtered = Data.OfWeapon(cfg.Weapon)
+                .Where(b => !myHrOnly || cfg.HunterRank == 0 || b.MinHR <= cfg.HunterRank)
+                .OrderBy(b => b.MinHR)
+                .ToList();
+            foreach (BuildDef b in filtered) buildCombo.Items.Add(b);
             rebuilding = false;
-            if (buildCombo.Items.Count > 0)
+            BuildDef chosen = null;
+            if (keepSelection && prev != null && filtered.Contains(prev)) chosen = prev;
+            else if (cfg.HunterRank > 0 && filtered.Count > 0)
             {
-                BuildDef chosen = null;
-                foreach (BuildDef b in Data.OfWeapon(weapon)) if (b.Id == cfg.BuildId) chosen = b;
-                buildCombo.SelectedItem = chosen != null ? chosen : Data.OfWeapon(weapon)[0];
+                BuildDef rec = RecommendedBuild(cfg.Weapon);
+                if (rec != null && filtered.Contains(rec)) chosen = rec;
             }
-            if (save) SaveConfig();
+            if (chosen == null && filtered.Count > 0) chosen = filtered[0];
+            if (chosen != null) buildCombo.SelectedItem = chosen;
+            else
+            {
+                currentBuild = null;
+                summaryLabel.Text = "";
+                RebuildList(true);
+            }
+            UpdateRecommendation();
+        }
+
+        void UpdateRecommendation()
+        {
+            if (recLabel == null) return;
+            if (cfg.HunterRank <= 0)
+            {
+                recLabel.Text = "Informe seu HR na esquerda — eu recomendo a build certa pro seu rank.";
+                recLabel.ForeColor = Muted;
+                return;
+            }
+            BuildDef rec = RecommendedBuild(cfg.Weapon);
+            int available = 0;
+            foreach (BuildDef b in Data.OfWeapon(cfg.Weapon)) if (b.MinHR <= cfg.HunterRank) available++;
+            string text;
+            bool locked = currentBuild != null && currentBuild.MinHR > cfg.HunterRank;
+            if (rec != null && rec.MinHR <= cfg.HunterRank)
+                text = "★ Recomendado pro HR" + cfg.HunterRank + ": " + rec.Name + " (HR" + rec.MinHR + "+) · " + available + " build(s) liberada(s).";
+            else if (rec != null)
+                text = "Nenhuma build liberada no HR" + cfg.HunterRank + " ainda. Próxima: " + rec.Name + " (HR" + rec.MinHR + "+).";
+            else
+                text = "Sem builds cadastradas para esta arma.";
+            if (locked)
+                text += "  Atenção: a build atual pede HR" + currentBuild.MinHR + " (faltam " + (currentBuild.MinHR - cfg.HunterRank) + ").";
+            recLabel.Text = text;
+            recLabel.ForeColor = locked ? Color.FromArgb(255, 150, 90) : Gold;
         }
 
         void SelectBuild(BuildDef b)
@@ -701,9 +887,9 @@ namespace MHWildsFarmCheck
             currentBuild = b;
             cfg.BuildId = b.Id;
             cfg.Weapon = b.Weapon;
-            buildCombo.Text = b.Name;
             summaryLabel.Text = b.Summary;
             RebuildList(true);
+            UpdateRecommendation();
             SaveConfig();
         }
 
@@ -884,6 +1070,7 @@ namespace MHWildsFarmCheck
                     if (d.ContainsKey("updateUrl")) cfg.UpdateUrl = Convert.ToString(d["updateUrl"]);
                     if (d.ContainsKey("autoCheck")) cfg.AutoCheck = Convert.ToBoolean(d["autoCheck"]);
                     if (d.ContainsKey("ignoredUpdateVersion")) cfg.IgnoredUpdateVersion = Convert.ToString(d["ignoredUpdateVersion"]);
+                    if (d.ContainsKey("hunterRank")) cfg.HunterRank = Convert.ToInt32(d["hunterRank"]);
                     if (d.ContainsKey("checked") && d["checked"] is Dictionary<string, object>)
                     {
                         foreach (KeyValuePair<string, object> kv in (Dictionary<string, object>)d["checked"])
@@ -903,6 +1090,7 @@ namespace MHWildsFarmCheck
                 d["updateUrl"] = cfg.UpdateUrl;
                 d["autoCheck"] = cfg.AutoCheck;
                 d["ignoredUpdateVersion"] = cfg.IgnoredUpdateVersion;
+                d["hunterRank"] = cfg.HunterRank;
                 d["checked"] = cfg.Checked;
                 JavaScriptSerializer js = new JavaScriptSerializer();
                 string tmp = cfgPath + ".tmp";
@@ -1156,7 +1344,8 @@ namespace MHWildsFarmCheck
                 "1) Escolha a arma na esquerda e a build no topo.\n" +
                 "2) Marque cada item conforme for farmando (arma, rolls, armadura, decos, talismã).\n" +
                 "3) A barra mostra o % da build. O progresso salva sozinho neste PC.\n" +
-                "4) \"Detectar meu jogo\" acha a instalação na Steam e o save. \"Importar inventário exportado\" lê o JSON de um exportador (ex.: Monster Hunter Armory Exporter, via REFramework) e marca sozinho os itens que você já tem.\n\n" +
+                "4) \"Detectar meu jogo\" acha a instalação na Steam e o save. \"Importar inventário exportado\" lê o JSON de um exportador (ex.: Monster Hunter Armory Exporter, via REFramework) e marca sozinho os itens que você já tem.\n" +
+                "5) Informe seu HR no campo \"SEU HR\": o app recomenda a melhor build da arma pro seu rank, marca builds futuras e pode filtrar só as que você já consegue montar.\n\n" +
                 "AUTO-UPDATE: clique em \"URL de atualização\", cole o endereço do manifest.json (ex.: raw do GitHub) e ative \"verificar ao abrir\". Quando sair uma versão nova corrigindo bugs/dados, o app baixa, confere o SHA256 e se atualiza sozinho, reabrindo em seguida.\n\n" +
                 "Portátil: pode copiar o .exe pra qualquer pasta/pen drive. O config (checks salvos) fica do lado do exe.";
             MessageBox.Show(txt, "Como funciona");
