@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MH Wilds · Farm Check v__APP_VERSION__</title>
+<style>
+:root{--bg:#0f1218;--panel:#171c26;--card:#1b2230;--card2:#212a3c;--gold:#e8b33d;--gold2:#b98a1f;--txt:#e9edf5;--muted:#9aa3b2;--cyan:#5bc0eb;--green:#4cc38a;--line:#2a3347}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 500px at 20% -10%,#1d2739 0%,var(--bg) 55%);color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(15,18,24,.92);backdrop-filter:blur(8px);border-bottom:2px solid var(--gold)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:19px;color:var(--gold);letter-spacing:.4px}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.spacer{flex:1}
+.hr-box{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.hr-box label{font-size:12px;color:var(--muted);font-weight:700}
+.hr-box input{width:64px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:15px;font-weight:700;text-align:center}
+.btn{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px}
+.btn:hover{border-color:var(--gold2)}
+.btn-gold{background:var(--gold);color:#171308;border-color:var(--gold)}
+.btn-gold:hover{background:#f2c65c}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.chip{flex:0 0 auto;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px}
+.chip.active{background:var(--card2);color:var(--gold);border-color:var(--gold2)}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.search{flex:1;min-width:210px;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font-size:14px}
+.checkrow{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.banner{background:linear-gradient(90deg,#2a2110,#1b2230);border:1px solid var(--gold2);color:var(--gold);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;margin-bottom:16px}
+.banner.warn{color:#ff9c5a;border-color:#8a4b26}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s;text-align:left;color:var(--txt);padding:0;width:100%}
+.card:hover{transform:translateY(-3px);border-color:var(--gold2)}
+.card img{width:100%;height:150px;object-fit:cover;display:block;background:#0b0e13}
+.card-body{padding:12px 14px 14px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.badge{font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;background:#2c364c;color:var(--cyan)}
+.badge.hr{background:#3a2d12;color:var(--gold)}
+.badge.lock{background:#3a2418;color:#ff9c5a}
+.card h3{margin:2px 0 6px;font-size:16px;line-height:1.25}
+.card p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.45;min-height:36px}
+.pbar{height:8px;background:#2a3347;border-radius:99px;margin-top:10px;overflow:hidden}
+.pbar>i{display:block;height:100%;background:var(--green);width:0%}
+.pmeta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
+.rec{color:var(--gold);font-weight:800;font-size:11.5px}
+.hidden{display:none!important}
+.backbtn{margin-bottom:12px}
+.hero{display:flex;gap:18px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.hero img{width:300px;max-width:100%;height:190px;object-fit:cover;border-radius:12px;background:#0b0e13}
+.hero h2{margin:4px 0 8px;font-size:24px}
+.hero p{margin:0;color:var(--muted);line-height:1.5;max-width:640px}
+.hero .pbar{margin-top:14px}
+.sec-title{color:var(--gold);font-weight:800;font-size:14px;letter-spacing:.6px;margin:20px 0 8px}
+.item{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer}
+.item.done{background:#17231f;border-color:#26513d}
+.item.done .iname{color:var(--muted);text-decoration:line-through}
+.item img.thumb{width:56px;height:56px;object-fit:cover;border-radius:10px;background:#0b0e13;flex:0 0 auto}
+.item .main{flex:1;min-width:0}
+.iname{font-weight:800;font-size:15px}
+.alvo{color:var(--cyan);font-weight:700;font-size:12.5px;margin-top:2px}
+.how{background:#141a26;border:1px dashed #33405a;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:12.5px;line-height:1.5;color:#c8d2e4}
+.how b{color:var(--gold)}
+.detail{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:6px}
+.prio{flex:0 0 auto;height:fit-content;font-size:10.5px;font-weight:800;border-radius:999px;padding:4px 10px;background:#33405a;color:#aeb9cf}
+.prio.alta{background:var(--gold);color:#171308}
+.prio.opt{background:#232936;color:var(--muted)}
+.cbox{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:2px solid var(--gold2);display:flex;align-items:center;justify-content:center;font-size:17px;color:#0d100b;margin-top:14px;background:transparent}
+.done .cbox{background:var(--green);border-color:var(--green)}
+.flash{outline:2px solid var(--gold);outline-offset:2px}
+dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:16px;max-width:640px;width:92vw;padding:20px 22px;line-height:1.55;font-size:14px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h3{margin-top:0;color:var(--gold)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#232c40;border:1px solid var(--gold2);color:var(--txt);padding:11px 18px;border-radius:12px;font-weight:700;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+footer{max-width:1180px;margin:10px auto 30px;padding:0 16px;color:var(--muted);font-size:12px}
+a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <div class="logo">⚔️ MONSTER HUNTER WILDS · FARM CHECK<small>grade de builds · foto · monstro-alvo · como farmar</small></div>
+  <div class="spacer"></div>
+  <div class="hr-box" title="Seu Hunter Rank (HR). Fica no menu do caçador no jogo.">
+    <label for="hrInput">SEU HR</label>
+    <input id="hrInput" type="number" min="0" max="999" value="0">
+  </div>
+  <button class="btn btn-gold" id="btnUpdate" title="Verifica se há versão nova no GitHub e baixa quando houver">⬇ ATUALIZAR APP</button>
+  <button class="btn" id="btnHelp">? Como funciona</button>
+</div></header>
+
+<main class="wrap">
+  <!-- GRADE -->
+  <section id="gridView">
+    <div class="chips" id="weaponChips"></div>
+    <div class="banner hidden" id="recBanner"></div>
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="🔎 Buscar build ou item... (Ctrl+F)">
+      <label class="checkrow"><input type="checkbox" id="chkMyHr"> Só builds do meu HR</label>
+      <label class="checkrow"><input type="checkbox" id="chkPending"> Só pendentes</label>
+      <button class="btn" id="btnExportAll">Exportar checklist</button>
+      <button class="btn" id="btnImportProg">Importar progresso</button>
+      <input type="file" id="fileProg" accept=".json" class="hidden">
+    </div>
+    <div class="grid" id="grid"></div>
+    <p id="gridEmpty" class="hidden" style="color:var(--muted)">Nenhuma build com esses filtros. Limpa a busca ou desmarca “Só builds do meu HR”.</p>
+  </section>
+
+  <!-- DETALHE -->
+  <section id="detailView" class="hidden">
+    <button class="btn backbtn" id="btnBack">← Voltar pra grade</button>
+    <div class="hero" id="hero"></div>
+    <div class="toolbar">
+      <button class="btn btn-gold" id="btnNextFarm">★ Próximo farm</button>
+      <button class="btn" id="btnExportBuild">Exportar esta build (.txt)</button>
+      <button class="btn" id="btnReset">Resetar checks desta build</button>
+    </div>
+    <div id="detailItems"></div>
+  </section>
+</main>
+
+<footer>
+  Progresso salvo neste navegador (localStorage). Pra levar pra outro PC, use Exportar/Importar progresso.
+  Projeto de fã, sem vínculo com a Capcom · <a href="https://github.com/Offzinz/mh-wilds-farm-check" target="_blank" rel="noopener">github.com/Offzinz/mh-wilds-farm-check</a>
+</footer>
+
+<dialog id="helpDlg">
+  <h3>Como funciona · FAQ</h3>
+  <div id="helpText"></div>
+  <form method="dialog"><button class="btn btn-gold" style="margin-top:14px">Fechar</button></form>
+</dialog>
+
+<input type="file" id="fileInv" accept=".json,.txt" class="hidden">
+
+<script>
+const APP_VERSION = "__APP_VERSION__";
+const BUILDS = __BUILDS_JSON__;
+const IMAGES = __IMAGES_JSON__;
+const DEFAULT_MANIFEST = "https://cdn.jsdelivr.net/gh/Offzinz/mh-wilds-farm-check@main/manifest-web.json";
+const LS_KEY = "mhwfarmcheck_v2";
+
+let state = {checked:{}, hr:0, weapon:"Todas", manifestUrl:"", exporterPath:""};
+try { const s = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); if (s && typeof s === "object") state = Object.assign(state, s); } catch(e) {}
+let currentBuild = null;
+let filterWeapon = state.weapon || "Todas";
+
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function norm(s){ return (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," "); }
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 3800); }
+
+function monsterFor(item){
+  const s = (item.name+" "+item.detail).toLowerCase();
+  const has = k => s.includes(k);
+  const gamma = item.name.includes("γ");
+  if (has("insurrection")||has("seregios")) return {name:"Seregios (temperado)", key:"seregios"};
+  if (has("immolator")||has("nerscylla")) return {name:"Nerscylla", key:"nerscylla"};
+  if (has("sororal")) return {name:"Arkveld Arquitemperado (side quest Nadia)", key:"sororal"};
+  if (has("g. arkveld")) return {name:"Guardian Arkveld", key:"arkveld_g"};
+  if (has("arkvulcan")||has("arkveld")) return {name:gamma?"Arkveld Arquitemperado":"Arkveld", key:"arkveld"};
+  if (has("gogmazios")||has("gogma")) return {name:"Gogmazios", key:"gogma"};
+  if (has("udra")) return gamma ? {name:"Nu Udra Arquitemperado", key:"udra_g"} : {name:"Nu Udra", key:"udra_b"};
+  if (has("dahaad")) return {name:gamma?"Jin Dahaad Arquitemperado":"Jin Dahaad", key:"dahaad"};
+  if (has("duna")) return {name:gamma?"Uth Duna Arquitemperado":"Uth Duna", key:"duna"};
+  if (has("lagiacrus")||has("lagia")) return {name:"Lagiacrus", key:"lagi"};
+  if (has("ebony")) return {name:"Guardian Ebony Odogaron", key:"ebony"};
+  if (has("fulgur")) return {name:"Guardian Fulgur Anjanath", key:"fulgur"};
+  if (has("mizutsune")) return {name:"Mizutsune", key:"mizutsune"};
+  if (has("g. rathalos")) return {name:"Guardian Rathalos", key:"rathalos_g"};
+  if (has("rathalos")) return {name:"Rathalos", key:"rathalos"};
+  if (has("rathian")) return {name:"Rathian", key:""};
+  if (has("gore")) return {name:"Gore Magala", key:item.name.includes("α")?"gore_alpha":"gore_beta"};
+  if (has("artian")) return {name:"Gogmazios (upgrade) + Investigações temperadas", key:"artian"};
+  return {name:"Investigações temperadas (rank alto)", key:""};
+}
+
+function howFor(item){
+  const sec = item.section, mi = monsterFor(item), m = mi.name;
+  if (sec.startsWith("3") || sec.includes("DECORA"))
+    return "Investigações temperadas ★8 (as decorações Lv3 caem aleatório). A partir do HR100, decos que NÃO são Lv3 dá pra fazer por melding alvo no caldeirão — mire nesses decos primeiro.";
+  if (sec.includes("TALISMÃ") || sec.startsWith("4"))
+    return "Rolar talismãs (melding): salve o roll que chegar mais perto das skills/slots do item. Roll perfeito é luxo — o mínimo indicado na descrição já fecha a build.";
+  if (sec.startsWith("5") || sec.includes("ORDEM"))
+    return "Ordem prática: arma + rolls primeiro (é o gargalo), depois as peças γ/Arquitemperadas, decos Lv3 e o talismã rolado por último.";
+  if (sec.startsWith("1")) {
+    if (item.name.toLowerCase().includes("roll"))
+      return "Reforjar a arma na Gemma (upgrade/reforço Gogma) repetindo os rolls até vir o conjunto listado no item. O que não prestar pode ser desmontado devolvendo minério — é tentativa e erro, e é o maior gargalo da build: comece por aqui.";
+    if (/artian|gogma/i.test(item.name+" "+item.detail))
+      return "Passo a passo: 1) farmar peças Artian em investigações temperadas HR41+ · 2) forjar na Gemma com as infusões indicadas · 3) upgrade pra Gogma Artian (Gogmazios) · 4) reforjar até fechar os rolls listados (set + grupo + status).";
+    return "Forjar a arma na Gemma com material de " + m + " (investigações temperadas) e upar até o R8 antes de slotar os decos.";
+  }
+  if (sec.startsWith("2")) {
+    if (mi.name.includes("Arquitemperad"))
+      return "Caçar " + m + " na quest/investigação Arquitemperada dele até dropar o material de forja γ; repetir conforme o RNG e forjar a peça na Gemma. É o farm mais demorado do set — comece por ele.";
+    return "Caçar " + m + " em investigações temperadas de rank alto, juntar o material dele e forjar a peça na Gemma.";
+  }
+  return "Investigações temperadas de " + m + " — o item detalha a fonte exata abaixo.";
+}
+
+function itemKey(build, i){ return build.id + ":" + i; }
+function isChecked(build, i){ return !!state.checked[itemKey(build,i)]; }
+function progressOf(build){ let d=0; build.items.forEach((it,i)=>{ if(isChecked(build,i)) d++; }); return {done:d, total:build.items.length, pct:build.items.length?Math.round(d*100/build.items.length):0}; }
+function buildImage(build){
+  const w = build.items.find(it=>it.section.startsWith("1")) || build.items[0];
+  const k = w ? monsterFor(w).key : "";
+  return IMAGES[k] ? k : "artian";
+}
+function available(build){ return !state.hr || build.minHR <= state.hr; }
+function recommendedFor(weapon){
+  const pool = BUILDS.filter(b=>weapon==="Todas"||b.weapon===weapon);
+  if(!pool.length) return null;
+  if(!state.hr) return pool.slice().sort((a,b)=>a.minHR-b.minHR)[0];
+  const ok = pool.filter(b=>b.minHR<=state.hr).sort((a,b)=>b.minHR-a.minHR);
+  return ok.length ? ok[0] : pool.slice().sort((a,b)=>a.minHR-b.minHR)[0];
+}
+
+function renderChips(){
+  const wrap = document.getElementById("weaponChips");
+  const weapons = ["Todas", ...new Set(BUILDS.map(b=>b.weapon))];
+  wrap.innerHTML = weapons.map(w=>`<button class="chip ${w===filterWeapon?'active':''}" data-w="${esc(w)}">${esc(w)}</button>`).join("");
+  wrap.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{ filterWeapon=c.dataset.w; state.weapon=filterWeapon; save(); renderChips(); renderGrid(); });
+}
+
+function renderBanner(){
+  const b = document.getElementById("recBanner");
+  if(!state.hr){ b.classList.add("hidden"); return; }
+  const rec = recommendedFor(filterWeapon);
+  const scope = filterWeapon==="Todas" ? "todas as armas" : filterWeapon;
+  let html = "";
+  if(rec && rec.minHR <= state.hr) html = "★ Recomendado pro HR" + state.hr + " (" + esc(scope) + "): <b>" + esc(rec.name) + "</b> [HR" + rec.minHR + "+]";
+  else if(rec) html = "Nenhuma build liberada no HR" + state.hr + " em " + esc(scope) + " ainda. Próxima: <b>" + esc(rec.name) + "</b> [HR" + rec.minHR + "+]";
+  b.innerHTML = html;
+  b.classList.toggle("hidden", !html);
+}
+
+function renderGrid(){
+  renderBanner();
+  const q = norm(document.getElementById("search").value);
+  const myHr = document.getElementById("chkMyHr").checked;
+  const pend = document.getElementById("chkPending").checked;
+  let list = BUILDS.filter(b=> filterWeapon==="Todas" || b.weapon===filterWeapon);
+  if(myHr && state.hr) list = list.filter(b=>b.minHR<=state.hr);
+  list = list.slice().sort((a,b)=> (a.minHR-b.minHR) || a.weapon.localeCompare(b.weapon));
+  const grid = document.getElementById("grid");
+  let shown = 0;
+  grid.innerHTML = list.map(b=>{
+    const p = progressOf(b);
+    if(pend && p.pct===100) return "";
+    if(q && !norm(b.name+" "+b.summary+" "+b.weapon).includes(q)) return "";
+    shown++;
+    const key = buildImage(b);
+    const img = IMAGES[key] ? `<img src="${IMAGES[key]}" alt="">` : `<img alt="">`;
+    const locked = state.hr && b.minHR > state.hr;
+    const rec = state.hr && recommendedFor(b.weapon) && recommendedFor(b.weapon).id===b.id && b.minHR<=state.hr;
+    return `<button class="card" data-build="${b.id}">
+      ${img}
+      <div class="card-body">
+        <div class="badges"><span class="badge">${esc(b.weapon)}</span><span class="badge hr">HR${b.minHR}+</span>${locked?'<span class="badge lock">🔒 falta '+(b.minHR-state.hr)+' HR</span>':''}${rec?'<span class="badge">★ recomendado</span>':''}</div>
+        <h3>${esc(b.name)}</h3><p>${esc(b.summary)}</p>
+        <div class="pbar"><i style="width:${p.pct}%"></i></div>
+        <div class="pmeta"><span>${p.done}/${p.total} itens</span><span>${p.pct}%</span></div>
+      </div></button>`;
+  }).join("");
+  document.getElementById("gridEmpty").classList.toggle("hidden", shown>0);
+  grid.querySelectorAll(".card").forEach(c=>c.onclick=()=>openBuild(c.dataset.build));
+}
+
+function openBuild(id){
+  const b = BUILDS.find(x=>x.id===id);
+  if(!b) return;
+  currentBuild = b;
+  location.hash = "b=" + id;
+  document.getElementById("gridView").classList.add("hidden");
+  document.getElementById("detailView").classList.remove("hidden");
+  renderDetail();
+  window.scrollTo(0,0);
+}
+
+function closeBuild(){
+  location.hash = "";
+  currentBuild = null;
+  document.getElementById("detailView").classList.add("hidden");
+  document.getElementById("gridView").classList.remove("hidden");
+  renderGrid();
+}
+
+function renderDetail(){
+  const b = currentBuild; if(!b) return;
+  const p = progressOf(b);
+  const key = buildImage(b);
+  const locked = state.hr && b.minHR > state.hr;
+  document.getElementById("hero").innerHTML = `
+    ${IMAGES[key] ? `<img src="${IMAGES[key]}" alt="">` : ""}
+    <div style="flex:1;min-width:240px">
+      <div class="badges"><span class="badge">${esc(b.weapon)}</span><span class="badge hr">HR${b.minHR}+</span>${locked?'<span class="badge lock">🔒 faltam '+(b.minHR-state.hr)+' HR</span>':''}</div>
+      <h2>${esc(b.name)}</h2><p>${esc(b.summary)}</p>
+      <div class="pbar"><i style="width:${p.pct}%"></i></div>
+      <div class="pmeta"><span>${p.done}/${p.total} itens farmados</span><span>${p.pct}%</span></div>
+    </div>`;
+  const wrap = document.getElementById("detailItems");
+  let html = "", lastSec = "";
+  b.items.forEach((it,i)=>{
+    if(it.section !== lastSec){
+      lastSec = it.section;
+      const secItems = b.items.map((x,j)=>[x,j]).filter(([x])=>x.section===lastSec);
+      const sd = secItems.filter(([x,j])=>isChecked(b,j)).length;
+      html += `<div class="sec-title">${esc(it.section)} &nbsp;(${sd}/${secItems.length})</div>`;
+    }
+    const mi = monsterFor(it);
+    const done = isChecked(b,i);
+    const chipCls = it.priority===2 ? "prio alta" : (it.priority===0 ? "prio opt" : "prio");
+    const chipTxt = it.priority===2 ? "ALTA" : (it.priority===1 ? "MÉDIA" : "OPCIONAL");
+    html += `<div class="item ${done?'done':''}" data-i="${i}" id="item-${i}" title="${esc(mi.name+' — '+it.detail)}">
+      <div class="cbox">${done?'✓':''}</div>
+      ${IMAGES[mi.key] ? `<img class="thumb" src="${IMAGES[mi.key]}" alt="">` : ""}
+      <div class="main">
+        <div class="iname">${esc(it.name)}</div>
+        <div class="alvo">🎯 Alvo: ${esc(mi.name)}</div>
+        <div class="how"><b>Melhor forma de farmar:</b> ${esc(howFor(it))}</div>
+        <div class="detail">${esc(it.detail)}</div>
+      </div>
+      <span class="${chipCls}">${chipTxt}</span>
+    </div>`;
+  });
+  wrap.innerHTML = html;
+  wrap.querySelectorAll(".item").forEach(row=>{
+    row.onclick = ()=>{
+      const i = +row.dataset.i;
+      const k = itemKey(b,i);
+      state.checked[k] = !state.checked[k];
+      if(!state.checked[k]) delete state.checked[k];
+      save(); renderDetail(false);
+      const el = document.getElementById("item-"+i); if(el){ el.scrollIntoView({block:"center"}); }
+    };
+  });
+}
+
+function gotoNextFarm(){
+  const b = currentBuild; if(!b) return;
+  for(let i=0;i<b.items.length;i++){
+    if(b.items[i].priority===2 && !isChecked(b,i)){
+      const el = document.getElementById("item-"+i);
+      if(el){ el.scrollIntoView({block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1800); toast("Próximo farm: " + b.items[i].name + " (" + monsterFor(b.items[i]).name + ")"); }
+      else toast("Próximo: " + b.items[i].name + " — limpe os filtros pra ver");
+      return;
+    }
+  }
+  toast("Nenhum item ALTA pendente nesta build 🎉");
+}
+
+function buildText(b){
+  let out = "MH WILDS - CHECKLIST DE FARM\n" + b.weapon + " :: " + b.name + " [HR" + b.minHR + "+]\n" + b.summary + "\n";
+  let last = "";
+  b.items.forEach((it,i)=>{
+    if(it.section!==last){ last=it.section; out += "\n== " + last + " ==\n"; }
+    out += (isChecked(b,i) ? "[x] " : "[ ] ") + it.name + "\n";
+    out += "    Alvo: " + monsterFor(it).name + "\n    Como farmar: " + howFor(it) + "\n    " + it.detail + "\n";
+  });
+  return out;
+}
+function download(name, text){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
+  a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+
+function candidates(name){
+  const raw = [name];
+  const cut = name.search(/[—–:(]/);
+  if(cut > 3) raw.push(name.slice(0,cut).trim());
+  const w = name.split(/[\s\-—–]+/).filter(Boolean);
+  if(w[0] && w[1]) raw.push(w[0]+" "+w[1]);
+  if(w[0] && w[1] && w[2]) raw.push(w[0]+" "+w[1]+" "+w[2]);
+  const seen = new Set(), out = [];
+  raw.forEach(r=>{ const n = norm(r); if(n.length>=7 && !seen.has(n)){ seen.add(n); out.push(n); } });
+  return out;
+}
+function importInventoryText(text){
+  const inv = norm(text);
+  let marked = 0;
+  BUILDS.forEach(b=>b.items.forEach((it,i)=>{
+    const k = itemKey(b,i);
+    if(state.checked[k]) return;
+    for(const c of candidates(it.name)){ if(inv.includes(c)){ state.checked[k]=true; marked++; break; } }
+  }));
+  save();
+  return marked;
+}
+
+async function checkUpdate(manual){
+  const url = state.manifestUrl || DEFAULT_MANIFEST;
+  try{
+    const res = await fetch(url, {cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const cmp = (a,b)=>{ const pa=String(a).split(".").map(Number), pb=String(b).split(".").map(Number); for(let i=0;i<Math.max(pa.length,pb.length);i++){ const x=pa[i]||0, y=pb[i]||0; if(x!==y) return x-y; } return 0; };
+    if(data && data.version && cmp(data.version, APP_VERSION) > 0){
+      if(confirm("Nova versão disponível: v" + data.version + " (você está no v" + APP_VERSION + ").\n\n" + (data.notes||"") + "\n\nBaixar agora?")) window.open(data.downloadUrl, "_blank");
+    } else if(manual) toast("Você já está na versão mais nova (v" + APP_VERSION + ").");
+  }catch(e){
+    if(manual) toast("Não consegui verificar atualizações. Confira a URL em \"URL de atualização\".");
+  }
+}
+
+function setTitleVer(){ /* version in title tag */ }
+
+function init(){
+  document.title = "MH Wilds · Farm Check v" + APP_VERSION;
+  const hrIn = document.getElementById("hrInput");
+  hrIn.value = state.hr || 0;
+  hrIn.onchange = ()=>{ state.hr = Math.max(0, parseInt(hrIn.value||"0",10)||0); save(); renderGrid(); if(currentBuild) renderDetail(); };
+  document.getElementById("search").addEventListener("input", renderGrid);
+  document.getElementById("chkMyHr").onchange = renderGrid;
+  document.getElementById("chkPending").onchange = renderGrid;
+  document.getElementById("btnUpdate").onclick = ()=>checkUpdate(true);
+  document.getElementById("btnHelp").onclick = ()=>{
+    document.getElementById("helpText").innerHTML =
+      "<p><b>Como usar:</b> informe seu HR, escolha a arma, clique numa build da grade e marque os itens conforme farma. Cada item mostra a <b>foto</b>, o <b>monstro-alvo</b> e a <b>melhor forma de farmar</b>.</p>" +
+      "<p><b>O progresso fica salvo neste navegador.</b> Pra levar pra outro PC/navegador, use Exportar/Importar progresso. Atalhos: Ctrl+F buscar · Ctrl+E exportar.</p>" +
+      "<h3 style='color:var(--gold)'>Dúvidas frequentes</h3>" +
+      "<p><b>O que é roll Gogma?</b> A arma Artian upgradada com Gogmazios ganha 1 bônus de set + 1 de grupo e reforços de status. No jogo: forja → upgrade Artian → reforjar até vir o necessário.</p>" +
+      "<p><b>Onde farmo deco Lv3?</b> Investigações temperadas ★8. A partir do HR100, decos que não são Lv3 também saem por melding alvo no caldeirão.</p>" +
+      "<p><b>O que é talismã rolado?</b> Talismã com skills/slots sorteados. Salve o roll indicado no item — o mínimo aceitável já fecha a build.</p>" +
+      "<p><b>Detecta meu jogo sozinho?</b> Esta versão web roda no navegador e, por segurança, <b>não sonda seus arquivos locais</b>. A detecção automática de instalação/save/processo é do app desktop (exe) na página de Releases. Aqui, use <b>Importar inventário</b> no rodapé pra marcar o que você já tem a partir de um export em texto (JSON/TXT) gerado no jogo.</p>" +
+      "<p><b>O que há de novo:</b> grade de builds com fotos (clique → detalhe parte por parte), monstro-alvo e como farmar por item, Próximo farm, contagem por seção, tooltips e esta ajuda.</p>" +
+      "<p>Repositório: <a href='https://github.com/Offzinz/mh-wilds-farm-check' target='_blank' rel='noopener'>github.com/Offzinz/mh-wilds-farm-check</a></p>";
+    document.getElementById("helpDlg").showModal();
+  };
+  document.getElementById("btnBack").onclick = closeBuild;
+  document.getElementById("btnNextFarm").onclick = gotoNextFarm;
+  document.getElementById("btnExportBuild").onclick = ()=>{ if(currentBuild) download(currentBuild.id + "_farm.txt", buildText(currentBuild)); };
+  document.getElementById("btnReset").onclick = ()=>{
+    if(!currentBuild) return;
+    if(confirm("Desmarcar todos os itens desta build?")){
+      currentBuild.items.forEach((it,i)=>delete state.checked[itemKey(currentBuild,i)]);
+      save(); renderDetail();
+    }
+  };
+  document.getElementById("btnExportAll").onclick = ()=>{
+    let all = BUILDS.map(buildText).join("\n\n----------------------------------------\n\n");
+    download("mh_wilds_farm_checklist.txt", all);
+  };
+  const fileProg = document.getElementById("fileProg");
+  document.getElementById("btnImportProg").onclick = ()=>fileProg.click();
+  fileProg.onchange = ()=>{ const f=fileProg.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); const src=(d&&d.checked)?d:d; if(src.checked) state.checked=src.checked; if(src.hr!==undefined) state.hr=src.hr; save(); hrIn.value=state.hr||0; renderGrid(); if(currentBuild) renderDetail(); toast("Progresso importado."); }catch(e){ toast("Arquivo inválido."); } }); };
+  const fileInv = document.getElementById("fileInv");
+  const btnInv = document.createElement("button"); btnInv.className="btn"; btnInv.textContent="Importar inventário exportado"; btnInv.title="Lê um JSON/TXT exportado do jogo e marca os itens que você já tem";
+  btnInv.onclick = ()=>fileInv.click();
+  document.querySelector(".toolbar").appendChild(btnInv);
+  const btnUrl = document.createElement("button"); btnUrl.className="btn"; btnUrl.textContent="URL de atualização…";
+  btnUrl.onclick = ()=>{ const u = prompt("URL do manifest.json de auto-update:", state.manifestUrl || DEFAULT_MANIFEST); if(u!==null){ state.manifestUrl = u.trim(); save(); toast("URL salva. Clique em ATUALIZAR APP pra verificar."); } };
+  document.querySelector(".toolbar").appendChild(btnUrl);
+  fileInv.onchange = ()=>{ const f=fileInv.files[0]; if(!f) return; f.text().then(t=>{ const n=importInventoryText(t); toast(n>0 ? n+" item(ns) do inventário marcados." : "Nada reconhecido nesse arquivo (precisa ser JSON/TXT com nomes)."); renderGrid(); if(currentBuild) renderDetail(); }); };
+
+  document.addEventListener("keydown", e=>{
+    if(e.ctrlKey && (e.key==="f"||e.key==="F")){ e.preventDefault(); document.getElementById("search").focus(); }
+    if(e.ctrlKey && (e.key==="e"||e.key==="E")){ e.preventDefault(); document.getElementById("btnExportAll").click(); }
+  });
+
+  renderChips();
+  const m = location.hash.match(/b=([\w\-]+)/);
+  if(m && BUILDS.some(b=>b.id===m[1])) openBuild(m[1]); else renderGrid();
+  checkUpdate(false);
+}
+init();
+</script>
+</body>
+</html>

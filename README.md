@@ -27,6 +27,11 @@ O botão **Detectar meu jogo** localiza a instalação na Steam (pela `appmanife
 - Progresso persistente, exportar checklist (`.txt`), importar progresso
 - **Auto-update**: com a URL do `manifest.json` configurada, novas versões são baixadas, validadas por SHA256 e aplicadas automaticamente
 
+## Versão Web (v2.0.0)
+
+O `index.html` da raiz é a interface nova em HTML/JS (arquivo único, abre offline no navegador): grade de builds com fotos, clique abre a build parte por parte com monstro-alvo e melhor forma de farmar por item, campo de HR com recomendação, botão Próximo farm e exportar/importar progresso. Para regenerar depois de mexer nos dados: `.\gerar-webapp.ps1` (exige `builds.json` via `.\gerar-dados.ps1`).
+Online: https://offzinz.github.io/mh-wilds-farm-check/ (GitHub Pages, branch `main`, raiz).
+
 ## Auto-update (para quem mantém o projeto)
 
 1. Compile o `.exe` novo (`.\build.ps1` no PowerShell).
